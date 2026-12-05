@@ -195,6 +195,18 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
 
 export const DEFAULT_DELIVERY_ZONES: Omit<DeliveryZone, 'updatedAt'>[] = [
   {
+    id: 'zona-guaruja',
+    name: 'Guarujá — Frete Grátis',
+    regionLabel: 'Todo o município de Guarujá (SP)',
+    cepPrefixStart: '11400',
+    cepPrefixEnd: '11499',
+    fee: 0,
+    freeAbove: 0,
+    estimatedDays: 1,
+    minOrderValue: 0,
+    active: true,
+  },
+  {
     id: 'zona-mg-capital',
     name: 'Belo Horizonte e Região Metropolitana (Demo)',
     regionLabel: 'Minas Gerais — Capital e RMBH',

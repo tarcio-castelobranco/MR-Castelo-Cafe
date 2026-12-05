@@ -717,6 +717,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       {shippingInfo.shippingCost === 0 ? 'Grátis' : formatBRL(shippingInfo.shippingCost)}
                     </span>
                   </div>
+                  <div className="flex items-start gap-2 rounded-lg border border-[#C49A54]/45 bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] leading-relaxed">
+                    <Truck className="h-4 w-4 shrink-0 text-[#C49A54] mt-0.5" />
+                    <span>
+                      Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.
+                    </span>
+                  </div>
                   <div className="flex justify-between text-lg font-semibold text-[#2B1B14] pt-2 border-t border-[#493326]/10">
                     <span>Total</span>
                     <span className="tabular-nums">{formatBRL(finalTotal)}</span>

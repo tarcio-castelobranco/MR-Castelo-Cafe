@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
-import { calculateShipping, formatBRL, formatCep } from '../services/paymentService';
+import { formatBRL } from '../services/paymentService';
 import { getCouponByCode } from '../services/storeService';
 import type { Coupon, DeliveryZone, StoreSettings } from '../types/store';
 import { CoffeeImage } from './CoffeeImage';
@@ -17,14 +17,13 @@ type WhatsAppPaymentOption = 'Pix' | 'Cartão na entrega' | 'Dinheiro';
 
 interface CartDrawerProps {
   settings: StoreSettings;
-  zones: DeliveryZone[];
+  zones?: DeliveryZone[];
   demoCoupons?: Coupon[];
   onCheckout: () => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   settings,
-  zones,
   demoCoupons = [],
   onCheckout,
 }) => {
@@ -39,14 +38,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     appliedCoupon,
     setAppliedCoupon,
     discountAmount,
-    freeShippingFromCoupon,
     couponValidationError,
   } = useCart();
 
   const [couponInput, setCouponInput] = useState('');
   const [couponStatus, setCouponStatus] = useState<string | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
-  const [cepInput, setCepInput] = useState('');
 
   // Campos do formulário obrigatório de Checkout pelo WhatsApp
   const [customerName, setCustomerName] = useState('');
@@ -59,24 +56,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   if (!drawerOpen) return null;
 
   const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
-  const cleanDigits = cepInput.replace(/\D/g, '');
-  const shippingCalc =
-    cleanDigits.length === 8
-      ? calculateShipping({
-          deliveryMethod: 'delivery',
-          cep: cleanDigits,
-          subtotalAfterDiscount,
-          zones,
-          settings,
-          freeShippingCoupon: freeShippingFromCoupon,
-        })
-      : null;
-
-  const estimatedTotal = subtotalAfterDiscount + (shippingCalc ? shippingCalc.shippingCost : 0);
-  const remainingForFreeShipping =
-    settings.freeShippingThreshold > 0
-      ? Math.max(0, settings.freeShippingThreshold - subtotalAfterDiscount)
-      : 0;
+  const estimatedTotal = subtotalAfterDiscount;
 
   // Prioriza o número configurado na constante WHATSAPP_LOJA_NUMERO caso você
   // tenha editado o código acima; caso contrário usa o número do painel admin.
@@ -158,15 +138,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       );
     }
 
-    if (shippingCalc) {
-      linhasMensagem.push(
-        `*Entrega (${shippingCalc.zoneName}):* ${
-          shippingCalc.shippingCost === 0 ? 'Grátis' : formatBRL(shippingCalc.shippingCost)
-        }`
-      );
-    }
-
     linhasMensagem.push(
+      '*Frete:* Grátis para Guarujá (outras regiões a combinar pelo WhatsApp)',
       `*Valor total:* ${formatBRL(estimatedTotal)}`,
       '',
       `*Endereço de entrega:* ${trimmedAddress}`,
@@ -214,16 +187,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </button>
         </div>
 
-        {settings.freeShippingThreshold > 0 && items.length > 0 && (
-          <div className="border-b border-[#493326]/10 bg-[#E9DCC8]/45 px-6 py-2.5 text-xs text-[#2B1B14] shrink-0">
-            {remainingForFreeShipping === 0 || freeShippingFromCoupon ? (
-              <span>Frete grátis habilitado para este pedido.</span>
-            ) : (
-              <span>
-                Faltam <strong className="tabular-nums">{formatBRL(remainingForFreeShipping)}</strong> para
-                frete grátis padrão.
-              </span>
-            )}
+        {items.length > 0 && (
+          <div className="border-b border-[#493326]/10 bg-[#E9DCC8]/55 px-6 py-2.5 text-xs text-[#2B1B14] shrink-0 flex items-center gap-2">
+            <Truck className="h-3.5 w-3.5 shrink-0 text-[#493326]" />
+            <span>
+              <strong>Frete Grátis para todo o Guarujá!</strong> Outras regiões a combinar no WhatsApp.
+            </span>
           </div>
         )}
 
@@ -342,25 +311,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <p className="text-xs text-[#493326]">{couponStatus}</p>
                 )}
 
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Truck className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#493326]/60" />
-                    <input
-                      type="text"
-                      value={formatCep(cepInput)}
-                      onChange={(e) => setCepInput(e.target.value)}
-                      placeholder="Calcular entrega (CEP)"
-                      maxLength={9}
-                      className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] pl-8 pr-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none tabular-nums"
-                    />
+                <div className="rounded-lg border border-[#C49A54]/35 bg-[#F8F4EC] p-3 flex items-start gap-2.5">
+                  <Truck className="h-4 w-4 shrink-0 text-[#C49A54] mt-0.5" />
+                  <div className="text-xs text-[#2B1B14] leading-relaxed">
+                    <p className="font-semibold">Área de entrega e frete</p>
+                    <p className="text-[#493326] mt-0.5">
+                      Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.
+                    </p>
                   </div>
-                  {shippingCalc && (
-                    <span className="text-xs text-[#493326] whitespace-nowrap tabular-nums">
-                      {shippingCalc.shippingCost === 0
-                        ? `Grátis (${shippingCalc.estimatedDays}d)`
-                        : `${formatBRL(shippingCalc.shippingCost)} (${shippingCalc.estimatedDays}d)`}
-                    </span>
-                  )}
                 </div>
               </div>
 
@@ -416,7 +374,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       setDeliveryAddress(e.target.value);
                       if (whatsappError) setWhatsappError(null);
                     }}
-                    placeholder="Ex: Rua das Flores, 120, Centro, Belo Horizonte/MG - 30130-000"
+                    placeholder="Ex: Av. Puglisi, 120, Centro, Guarujá/SP - 11410-000"
                     className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none resize-none ${
                       whatsappError && !deliveryAddress.trim()
                         ? 'border-red-600'
@@ -456,7 +414,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Ex: café moído ou em grãos, troco para R$ 100"
+                    placeholder="Ex: Entregar na Parte da Tarde, troco para R$ 100"
                     className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none"
                   />
                 </div>
@@ -467,7 +425,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {items.length > 0 && (
           <div className="border-t border-[#493326]/10 bg-white px-6 py-4 space-y-3 shrink-0">
-            <div className="space-y-1 text-sm">
+            <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-[#493326]">
                 <span>Subtotal</span>
                 <span className="tabular-nums">{formatBRL(subtotal)}</span>
@@ -478,14 +436,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <span className="tabular-nums text-emerald-800">-{formatBRL(discountAmount)}</span>
                 </div>
               )}
-              {shippingCalc && (
-                <div className="flex justify-between text-[#493326]">
-                  <span>Entrega ({shippingCalc.zoneName})</span>
-                  <span className="tabular-nums">
-                    {shippingCalc.shippingCost === 0 ? 'Grátis' : formatBRL(shippingCalc.shippingCost)}
-                  </span>
-                </div>
-              )}
+              <div className="flex justify-between text-[#493326]">
+                <span>Frete</span>
+                <span className="font-medium text-emerald-800">Grátis (Guarujá)</span>
+              </div>
+
+              <div className="flex items-start gap-2 rounded-lg border border-[#C49A54]/45 bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] leading-relaxed">
+                <Truck className="h-4 w-4 shrink-0 text-[#C49A54] mt-0.5" />
+                <span>
+                  Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.
+                </span>
+              </div>
+
               <div className="flex justify-between font-semibold text-base text-[#2B1B14] pt-1 border-t border-[#493326]/10">
                 <span>Total estimado</span>
                 <span className="tabular-nums">{formatBRL(estimatedTotal)}</span>

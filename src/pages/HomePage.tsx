@@ -313,9 +313,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
               <p className="mt-1.5 text-sm text-[#E9DCC8] max-w-2xl">
                 {promoBanners[0]?.subtitle ||
-                  (settings.freeShippingThreshold > 0
-                    ? `Frete grátis padrão em pedidos acima de ${formatBRL(settings.freeShippingThreshold)}.`
-                    : 'Confira os produtos com preço promocional e cupons ativos no checkout.')}
+                  'Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.'}
               </p>
             </div>
 
