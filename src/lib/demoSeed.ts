@@ -138,7 +138,7 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
       'O Kit Café MR Castelo é a escolha ideal para saborear ou presentear com requinte. Acompanha 2 pacotes de café de 500g (grãos ou moído fina) e 2 xícaras de café personalizadas MR Castelo Café com pires.',
     categoryId: 'kits-de-cafe',
     categoryName: 'Kits de Café',
-    images: ['/src/assets/images/kit_cafe_xicaras_1796504707509.jpg'],
+    images: ['/src/assets/images/regenerated_image_1796505613740.png'],
     price: 119.9,
     promoPrice: null,
     weight: '2x 500g + 2 Xícaras',
