@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
-import { formatBRL } from '../services/paymentService';
+import { formatBRL, formatCep } from '../services/paymentService';
 import { getCouponByCode } from '../services/storeService';
 import type { Coupon, DeliveryZone, StoreSettings } from '../types/store';
 import { CoffeeImage } from './CoffeeImage';
@@ -47,6 +47,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   // Campos do formulário obrigatório de Checkout pelo WhatsApp
   const [customerName, setCustomerName] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [cep, setCep] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<WhatsAppPaymentOption>('Pix');
   const [notes, setNotes] = useState('');
   const [whatsappError, setWhatsappError] = useState<string | null>(null);
@@ -101,10 +102,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
     const trimmedName = customerName.trim();
     const trimmedAddress = deliveryAddress.trim();
+    const cleanCepDigits = cep.replace(/\D/g, '');
     const trimmedNotes = notes.trim();
 
-    if (!trimmedName || !trimmedAddress) {
-      setWhatsappError('Preencha seu nome completo e endereço de entrega para finalizar no WhatsApp.');
+    if (!trimmedName || !trimmedAddress || cleanCepDigits.length < 8) {
+      setWhatsappError(
+        'Preencha seu nome completo, endereço de entrega e CEP válido para finalizar no WhatsApp.'
+      );
       return;
     }
 
@@ -141,6 +145,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       `*Valor total:* ${formatBRL(estimatedTotal)}`,
       '',
       `*Endereço de entrega:* ${trimmedAddress}`,
+      `*CEP:* ${formatCep(cleanCepDigits)}`,
       `*Forma de pagamento:* ${paymentMethod}`,
       `*Observações:* ${trimmedNotes || 'Nenhuma'}`,
     );
@@ -270,7 +275,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="rounded-lg border border-[#C49A54]/35 bg-[#F8F4EC] p-3 flex items-start gap-2.5">
                   <Truck className="h-4 w-4 shrink-0 text-[#C49A54] mt-0.5" />
                   <div className="text-xs text-[#2B1B14] leading-relaxed">
-                    <p className="font-semibold">Área de entrega e frete</p>
+                    <p className="font-semibold">Frete</p>
                     <p className="text-[#493326] mt-0.5">
                       Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.
                     </p>
@@ -285,7 +290,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     Dados para entrega e pedido
                   </h3>
                   <p className="text-xs text-[#493326]/80">
-                    Preencha os campos abaixo para enviar seu pedido pelo WhatsApp.
+                    Preencha os campos abaixo para enviar seu pedido.
                   </p>
                 </div>
 
@@ -319,7 +324,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     htmlFor="cart-wa-address"
                     className="block text-xs font-medium text-[#2B1B14] mb-1"
                   >
-                    Endereço de entrega (Rua, número, bairro, cidade/CEP) *
+                    Endereço de entrega (Rua, número, bairro, cidade) *
                   </label>
                   <textarea
                     id="cart-wa-address"
@@ -330,9 +335,36 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       setDeliveryAddress(e.target.value);
                       if (whatsappError) setWhatsappError(null);
                     }}
-                    placeholder="Ex: Av. Puglisi, 120, Centro, Guarujá/SP - 11410-000"
+                    placeholder="Ex: Av. Puglisi, 120, Centro, Guarujá/SP"
                     className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none resize-none ${
                       whatsappError && !deliveryAddress.trim()
+                        ? 'border-red-600'
+                        : 'border-[#493326]/20'
+                    }`}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cart-wa-cep"
+                    className="block text-xs font-medium text-[#2B1B14] mb-1"
+                  >
+                    CEP *
+                  </label>
+                  <input
+                    id="cart-wa-cep"
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    maxLength={9}
+                    value={formatCep(cep)}
+                    onChange={(e) => {
+                      setCep(e.target.value);
+                      if (whatsappError) setWhatsappError(null);
+                    }}
+                    placeholder="Ex: 11410-000"
+                    className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none tabular-nums ${
+                      whatsappError && cep.replace(/\D/g, '').length < 8
                         ? 'border-red-600'
                         : 'border-[#493326]/20'
                     }`}
@@ -370,7 +402,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Ex: Entregar na Parte da Tarde, troco para R$ 100"
+                    placeholder="Ex: Entregar na parte da tarde, troco para R$ 100"
                     className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none"
                   />
                 </div>
