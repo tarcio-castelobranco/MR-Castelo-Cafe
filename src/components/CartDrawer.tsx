@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
-import { Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
+import { MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { calculateShipping, formatBRL, formatCep } from '../services/paymentService';
 import { getCouponByCode } from '../services/storeService';
 import type { Coupon, DeliveryZone, StoreSettings } from '../types/store';
 import { CoffeeImage } from './CoffeeImage';
+
+// ============================================================================
+// CONFIGURAÇÃO DO WHATSAPP DA LOJA — SUBSTITUA PELO SEU NÚMERO AQUI
+// Informe apenas números no formato: DDI (55) + DDD + Número com 9 dígitos.
+// Exemplo (Belo Horizonte - MG): '5531999998888'
+// ============================================================================
+const WHATSAPP_LOJA_NUMERO = '5513996829496';
+
+type WhatsAppPaymentOption = 'Pix' | 'Cartão na entrega' | 'Dinheiro';
 
 interface CartDrawerProps {
   settings: StoreSettings;
@@ -39,6 +48,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [cepInput, setCepInput] = useState('');
 
+  // Campos do formulário obrigatório de Checkout pelo WhatsApp
+  const [customerName, setCustomerName] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<WhatsAppPaymentOption>('Pix');
+  const [notes, setNotes] = useState('');
+  const [whatsappError, setWhatsappError] = useState<string | null>(null);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState<string | null>(null);
+
   if (!drawerOpen) return null;
 
   const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
@@ -60,6 +77,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     settings.freeShippingThreshold > 0
       ? Math.max(0, settings.freeShippingThreshold - subtotalAfterDiscount)
       : 0;
+
+  // Prioriza o número configurado na constante WHATSAPP_LOJA_NUMERO caso você
+  // tenha editado o código acima; caso contrário usa o número do painel admin.
+  const cleanCodeWhatsapp = WHATSAPP_LOJA_NUMERO.replace(/\D/g, '');
+  const cleanAdminWhatsapp = (settings.whatsappNumber || '').replace(/\D/g, '');
+  const numeroWhatsAppDestino =
+    cleanCodeWhatsapp !== '5531900000000' && cleanCodeWhatsapp.length >= 10
+      ? cleanCodeWhatsapp
+      : cleanAdminWhatsapp.length >= 10
+        ? cleanAdminWhatsapp
+        : cleanCodeWhatsapp;
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,14 +114,94 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   };
 
+  const handleWhatsAppCheckout = () => {
+    // 1. Verifica se o carrinho não está vazio e se nome e endereço foram preenchidos
+    if (items.length === 0) {
+      setWhatsappError('Sua sacola está vazia. Adicione ao menos um café para continuar.');
+      return;
+    }
+
+    const trimmedName = customerName.trim();
+    const trimmedAddress = deliveryAddress.trim();
+    const trimmedNotes = notes.trim();
+
+    if (!trimmedName || !trimmedAddress) {
+      setWhatsappError('Preencha seu nome completo e endereço de entrega para finalizar no WhatsApp.');
+      return;
+    }
+
+    setWhatsappError(null);
+
+    // 2. Monta a mensagem organizada (as quebras \n serão convertidas em %0A pelo encodeURIComponent)
+    const itensFormatados = items
+      .map(
+        (item) =>
+          `- ${item.quantity}x ${item.productName} (${item.variantLabel}) — ${formatBRL(
+            item.unitPrice * item.quantity
+          )}`
+      )
+      .join('\n');
+
+    const linhasMensagem: string[] = [
+      'Olá, MR Castelo Café! Gostaria de finalizar meu pedido:',
+      '',
+      `*Cliente:* ${trimmedName}`,
+      '',
+      '*Cafés e itens escolhidos:*',
+      itensFormatados,
+      '',
+    ];
+
+    if (discountAmount > 0) {
+      linhasMensagem.push(
+        `*Desconto${appliedCoupon ? ` (${appliedCoupon.code})` : ''}:* -${formatBRL(discountAmount)}`
+      );
+    }
+
+    if (shippingCalc) {
+      linhasMensagem.push(
+        `*Entrega (${shippingCalc.zoneName}):* ${
+          shippingCalc.shippingCost === 0 ? 'Grátis' : formatBRL(shippingCalc.shippingCost)
+        }`
+      );
+    }
+
+    linhasMensagem.push(
+      `*Valor total:* ${formatBRL(estimatedTotal)}`,
+      '',
+      `*Endereço de entrega:* ${trimmedAddress}`,
+      `*Forma de pagamento:* ${paymentMethod}`,
+      `*Observações:* ${trimmedNotes || 'Nenhuma'}`
+    );
+
+    const mensagemCompleta = linhasMensagem.join('\n');
+    const urlWhatsApp = `https://wa.me/${numeroWhatsAppDestino}?text=${encodeURIComponent(
+      mensagemCompleta
+    )}`;
+
+    setLastWhatsappUrl(urlWhatsApp);
+
+    // 3. Abre o link oficial da API do WhatsApp em uma nova aba
+    const anchor = document.createElement('a');
+    anchor.href = urlWhatsApp;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]">
       <div className="flex h-full w-full max-w-md flex-col bg-[#F8F4EC] text-[#2B1B14] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#493326]/10 px-6 py-4 bg-white">
+        <div className="flex items-center justify-between border-b border-[#493326]/10 px-6 py-4 bg-white shrink-0">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-[#C49A54]" />
             <h2 className="font-display text-xl font-semibold">
-              Sua Sacola <span className="text-sm font-sans font-normal text-[#493326] tabular-nums">({totalItems})</span>
+              Sua Sacola{' '}
+              <span className="text-sm font-sans font-normal text-[#493326] tabular-nums">
+                ({totalItems})
+              </span>
             </h2>
           </div>
           <button
@@ -107,12 +215,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         </div>
 
         {settings.freeShippingThreshold > 0 && items.length > 0 && (
-          <div className="border-b border-[#493326]/10 bg-[#E9DCC8]/45 px-6 py-2.5 text-xs text-[#2B1B14]">
+          <div className="border-b border-[#493326]/10 bg-[#E9DCC8]/45 px-6 py-2.5 text-xs text-[#2B1B14] shrink-0">
             {remainingForFreeShipping === 0 || freeShippingFromCoupon ? (
               <span>Frete grátis habilitado para este pedido.</span>
             ) : (
               <span>
-                Faltam <strong className="tabular-nums">{formatBRL(remainingForFreeShipping)}</strong> para frete grátis padrão.
+                Faltam <strong className="tabular-nums">{formatBRL(remainingForFreeShipping)}</strong> para
+                frete grátis padrão.
               </span>
             )}
           </div>
@@ -128,134 +237,237 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </p>
             </div>
           ) : (
-            items.map((item) => (
-              <div
-                key={item.key}
-                className="flex gap-4 rounded-xl bg-white p-3.5 border border-[#493326]/10"
-              >
-                <CoffeeImage
-                  src={item.image}
-                  alt={item.productName}
-                  className="h-20 w-20 rounded-lg object-cover shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-[#2B1B14] leading-snug line-clamp-2">
-                      {item.productName}
-                    </h3>
+            <>
+              <div className="space-y-3">
+                {items.map((item) => (
+                  <div
+                    key={item.key}
+                    className="flex gap-4 rounded-xl bg-white p-3.5 border border-[#493326]/10"
+                  >
+                    <CoffeeImage
+                      src={item.image}
+                      alt={item.productName}
+                      className="h-20 w-20 rounded-lg object-cover shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-[#2B1B14] leading-snug line-clamp-2">
+                          {item.productName}
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.key)}
+                          aria-label={`Remover ${item.productName}`}
+                          className="text-[#493326]/60 hover:text-red-700 p-1"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#493326]/80">
+                        {item.variantLabel} · SKU {item.sku}
+                      </p>
+                      <div className="mt-3 flex items-center justify-between">
+                        <div className="inline-flex items-center rounded-lg border border-[#493326]/20 bg-[#F8F4EC]">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.key, item.quantity - 1)}
+                            aria-label="Diminuir quantidade"
+                            className="px-2.5 py-1.5 text-[#2B1B14] hover:bg-[#E9DCC8]/50"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="px-3 text-xs font-semibold tabular-nums">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.key, item.quantity + 1)}
+                            disabled={item.quantity >= item.maxStock}
+                            aria-label="Aumentar quantidade"
+                            className="px-2.5 py-1.5 text-[#2B1B14] hover:bg-[#E9DCC8]/50 disabled:opacity-40"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <span className="text-sm font-semibold text-[#2B1B14] tabular-nums">
+                          {formatBRL(item.unitPrice * item.quantity)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Cupom e cálculo rápido de CEP */}
+              <div className="rounded-xl bg-white p-4 border border-[#493326]/10 space-y-3">
+                <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#493326]/60" />
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      placeholder="Código do cupom"
+                      className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] pl-8 pr-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none uppercase"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={checkingCoupon}
+                    className="rounded-lg border border-[#493326]/25 px-3.5 py-2 text-xs font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40 whitespace-nowrap"
+                  >
+                    {checkingCoupon ? 'Validando...' : 'Aplicar'}
+                  </button>
+                </form>
+
+                {appliedCoupon && (
+                  <div className="flex items-center justify-between text-xs text-[#493326] bg-[#F8F4EC] px-3 py-2 rounded-lg">
+                    <span>
+                      Cupom <strong>{appliedCoupon.code}</strong>
+                      {couponValidationError ? ` — ${couponValidationError}` : ''}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => removeItem(item.key)}
-                      aria-label={`Remover ${item.productName}`}
-                      className="text-[#493326]/60 hover:text-red-700 p-1"
+                      onClick={() => {
+                        setAppliedCoupon(null);
+                        setCouponStatus(null);
+                      }}
+                      className="text-xs underline hover:text-[#2B1B14]"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      Remover
                     </button>
                   </div>
-                  <p className="mt-0.5 text-xs text-[#493326]/80">
-                    {item.variantLabel} · SKU {item.sku}
-                  </p>
-                  <div className="mt-3 flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-lg border border-[#493326]/20 bg-[#F8F4EC]">
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.key, item.quantity - 1)}
-                        aria-label="Diminuir quantidade"
-                        className="px-2.5 py-1.5 text-[#2B1B14] hover:bg-[#E9DCC8]/50"
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="px-3 text-xs font-semibold tabular-nums">
-                        {item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                        disabled={item.quantity >= item.maxStock}
-                        aria-label="Aumentar quantidade"
-                        className="px-2.5 py-1.5 text-[#2B1B14] hover:bg-[#E9DCC8]/50 disabled:opacity-40"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                    <span className="text-sm font-semibold text-[#2B1B14] tabular-nums">
-                      {formatBRL(item.unitPrice * item.quantity)}
-                    </span>
+                )}
+                {couponStatus && !appliedCoupon && (
+                  <p className="text-xs text-[#493326]">{couponStatus}</p>
+                )}
+
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Truck className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#493326]/60" />
+                    <input
+                      type="text"
+                      value={formatCep(cepInput)}
+                      onChange={(e) => setCepInput(e.target.value)}
+                      placeholder="Calcular entrega (CEP)"
+                      maxLength={9}
+                      className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] pl-8 pr-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none tabular-nums"
+                    />
                   </div>
+                  {shippingCalc && (
+                    <span className="text-xs text-[#493326] whitespace-nowrap tabular-nums">
+                      {shippingCalc.shippingCost === 0
+                        ? `Grátis (${shippingCalc.estimatedDays}d)`
+                        : `${formatBRL(shippingCalc.shippingCost)} (${shippingCalc.estimatedDays}d)`}
+                    </span>
+                  )}
                 </div>
               </div>
-            ))
+
+              {/* Formulário obrigatório de entrega e pagamento para finalizar pelo WhatsApp */}
+              <div className="rounded-xl bg-white p-4 border border-[#493326]/10 space-y-3">
+                <div>
+                  <h3 className="font-display text-base font-semibold text-[#2B1B14]">
+                    Dados para entrega e pedido
+                  </h3>
+                  <p className="text-xs text-[#493326]/80">
+                    Preencha os campos abaixo para enviar seu pedido pelo WhatsApp.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cart-wa-name"
+                    className="block text-xs font-medium text-[#2B1B14] mb-1"
+                  >
+                    Nome completo *
+                  </label>
+                  <input
+                    id="cart-wa-name"
+                    type="text"
+                    required
+                    value={customerName}
+                    onChange={(e) => {
+                      setCustomerName(e.target.value);
+                      if (whatsappError) setWhatsappError(null);
+                    }}
+                    placeholder="Seu nome completo"
+                    className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none ${
+                      whatsappError && !customerName.trim()
+                        ? 'border-red-600'
+                        : 'border-[#493326]/20'
+                    }`}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cart-wa-address"
+                    className="block text-xs font-medium text-[#2B1B14] mb-1"
+                  >
+                    Endereço de entrega (Rua, número, bairro, cidade/CEP) *
+                  </label>
+                  <textarea
+                    id="cart-wa-address"
+                    required
+                    rows={2}
+                    value={deliveryAddress}
+                    onChange={(e) => {
+                      setDeliveryAddress(e.target.value);
+                      if (whatsappError) setWhatsappError(null);
+                    }}
+                    placeholder="Ex: Rua das Flores, 120, Centro, Belo Horizonte/MG - 30130-000"
+                    className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none resize-none ${
+                      whatsappError && !deliveryAddress.trim()
+                        ? 'border-red-600'
+                        : 'border-[#493326]/20'
+                    }`}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cart-wa-payment"
+                    className="block text-xs font-medium text-[#2B1B14] mb-1"
+                  >
+                    Forma de pagamento preferida *
+                  </label>
+                  <select
+                    id="cart-wa-payment"
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value as WhatsAppPaymentOption)}
+                    className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none"
+                  >
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão na entrega">Cartão na entrega</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cart-wa-notes"
+                    className="block text-xs font-medium text-[#2B1B14] mb-1"
+                  >
+                    Observações (opcional)
+                  </label>
+                  <input
+                    id="cart-wa-notes"
+                    type="text"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Ex: café moído ou em grãos, troco para R$ 100"
+                    className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
 
         {items.length > 0 && (
-          <div className="border-t border-[#493326]/10 bg-white px-6 py-5 space-y-4">
-            {/* Coupon Input */}
-            <form onSubmit={handleApplyCoupon} className="flex gap-2">
-              <div className="relative flex-1">
-                <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#493326]/60" />
-                <input
-                  type="text"
-                  value={couponInput}
-                  onChange={(e) => setCouponInput(e.target.value)}
-                  placeholder="Código do cupom"
-                  className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] pl-8 pr-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none uppercase"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={checkingCoupon}
-                className="rounded-lg border border-[#493326]/25 px-3.5 py-2 text-xs font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40 whitespace-nowrap"
-              >
-                {checkingCoupon ? 'Validando...' : 'Aplicar'}
-              </button>
-            </form>
-
-            {appliedCoupon && (
-              <div className="flex items-center justify-between text-xs text-[#493326] bg-[#F8F4EC] px-3 py-2 rounded-lg">
-                <span>
-                  Cupom <strong>{appliedCoupon.code}</strong>
-                  {couponValidationError ? ` — ${couponValidationError}` : ''}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAppliedCoupon(null);
-                    setCouponStatus(null);
-                  }}
-                  className="text-xs underline hover:text-[#2B1B14]"
-                >
-                  Remover
-                </button>
-              </div>
-            )}
-            {couponStatus && !appliedCoupon && (
-              <p className="text-xs text-[#493326]">{couponStatus}</p>
-            )}
-
-            {/* Quick CEP Shipping Estimator */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Truck className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#493326]/60" />
-                <input
-                  type="text"
-                  value={formatCep(cepInput)}
-                  onChange={(e) => setCepInput(e.target.value)}
-                  placeholder="Calcular entrega (CEP)"
-                  maxLength={9}
-                  className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] pl-8 pr-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none tabular-nums"
-                />
-              </div>
-              {shippingCalc && (
-                <span className="text-xs text-[#493326] whitespace-nowrap tabular-nums">
-                  {shippingCalc.shippingCost === 0
-                    ? `Grátis (${shippingCalc.estimatedDays}d)`
-                    : `${formatBRL(shippingCalc.shippingCost)} (${shippingCalc.estimatedDays}d)`}
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-1.5 text-sm border-t border-[#493326]/10 pt-3">
+          <div className="border-t border-[#493326]/10 bg-white px-6 py-4 space-y-3 shrink-0">
+            <div className="space-y-1 text-sm">
               <div className="flex justify-between text-[#493326]">
                 <span>Subtotal</span>
                 <span className="tabular-nums">{formatBRL(subtotal)}</span>
@@ -274,22 +486,54 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </span>
                 </div>
               )}
-              <div className="flex justify-between font-semibold text-base text-[#2B1B14] pt-1">
+              <div className="flex justify-between font-semibold text-base text-[#2B1B14] pt-1 border-t border-[#493326]/10">
                 <span>Total estimado</span>
                 <span className="tabular-nums">{formatBRL(estimatedTotal)}</span>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                onCheckout();
-              }}
-              className="w-full rounded-lg bg-[#2B1B14] py-3 text-sm font-medium text-[#F8F4EC] hover:bg-[#493326] transition-colors"
-            >
-              Finalizar compra
-            </button>
+            {whatsappError && (
+              <p role="alert" className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {whatsappError}
+              </p>
+            )}
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={handleWhatsAppCheckout}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#16A34A] py-3 px-4 text-sm font-semibold text-white hover:bg-[#15803D] transition-colors whitespace-nowrap"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" />
+                Finalizar Pedido no WhatsApp
+              </button>
+
+              {lastWhatsappUrl && (
+                <p className="text-center text-[11px] text-[#493326]">
+                  Caso a aba não tenha aberto,{' '}
+                  <a
+                    href={lastWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#15803D] underline"
+                  >
+                    clique aqui para abrir o WhatsApp
+                  </a>
+                  .
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  onCheckout();
+                }}
+                className="w-full min-h-[42px] rounded-lg bg-[#2B1B14] py-2.5 px-4 text-xs font-medium text-[#F8F4EC] hover:bg-[#493326] transition-colors whitespace-nowrap"
+              >
+                Finalizar compra na loja
+              </button>
+            </div>
           </div>
         )}
       </div>
