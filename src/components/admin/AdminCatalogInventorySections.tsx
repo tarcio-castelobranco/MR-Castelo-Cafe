@@ -100,7 +100,7 @@ export const AdminProductsSection: React.FC<ProductsSectionProps> = ({
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <img
-                      src={p.images?.[0] || '/src/assets/images/product_castelo_graos_1796487350366.jpg'}
+                      src={p.images?.[0] || '/src/assets/images/regenerated_image_1796490292901.png'}
                       alt={p.name}
                       className="h-11 w-11 rounded-lg object-cover bg-[#E9DCC8]/40 shrink-0"
                     />

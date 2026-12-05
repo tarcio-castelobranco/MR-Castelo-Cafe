@@ -72,7 +72,7 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
       'Produto de demonstração do catálogo inicial MR Castelo Café. Você pode editar nome, preços, variações de peso, origem, produtor e fotografias diretamente no painel administrativo.',
     categoryId: 'cafes-gourmet',
     categoryName: 'Cafés Gourmet',
-    images: ['/src/assets/images/product_castelo_graos_1796487350366.jpg'],
+    images: ['/src/assets/images/regenerated_image_1796490292901.png'],
     price: 49.9,
     promoPrice: 44.9,
     weight: '250g',

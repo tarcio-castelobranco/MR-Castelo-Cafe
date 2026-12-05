@@ -9,7 +9,7 @@ export const STUDIO_IMAGE_GALLERY = [
   },
   {
     label: 'Embalagem Grãos Gourmet',
-    url: '/src/assets/images/product_castelo_graos_1796487350366.jpg',
+    url: '/src/assets/images/regenerated_image_1796490292901.png',
   },
   {
     label: 'Xícara Espresso e Café Moído',
