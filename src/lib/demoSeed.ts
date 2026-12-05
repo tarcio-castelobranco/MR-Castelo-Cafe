@@ -51,7 +51,7 @@ export const DEFAULT_HERO_BANNER: Banner = {
 };
 
 export const DEFAULT_CATEGORIES: Omit<Category, 'createdAt' | 'updatedAt'>[] = [
-  { id: 'cafes-gourmet', name: 'Café Gourmet (Grãos)', slug: 'cafes-gourmet', description: 'Seleções equilibradas para o preparo diário exigente.', sortOrder: 1, active: true },
+  { id: 'cafes-gourmet', name: 'Café Gourmet ', slug: 'cafes-gourmet', description: 'Seleções equilibradas para o preparo diário exigente.', sortOrder: 1, active: true },
   { id: 'cafes-especiais', name: 'Cafés Especiais', slug: 'cafes-especiais', description: 'Lotes selecionados das regiões de altitude de Minas Gerais.', sortOrder: 2, active: true },
   { id: 'cafe-em-graos', name: 'Café em Grãos', slug: 'cafe-em-graos', description: 'Grãos inteiros para moagem na hora do preparo.', sortOrder: 3, active: true },
   { id: 'cafe-moido', name: 'Café Moído', slug: 'cafe-moido', description: 'Moagem fresca preparada para coador, prensa ou espresso.', sortOrder: 4, active: true },
@@ -72,7 +72,7 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
       'Descubra o prazer de apreciar um café especial. O MR Castelo Café Gourmet é produzido com grãos 100% selecionados, torra média, aroma intenso e sabor refinado. Uma combinação equilibrada que proporciona uma experiência marcante a cada xícara, perfeita para quem valoriza qualidade, aroma e o verdadeiro prazer de um bom café.',
 
     categoryId: 'cafes-gourmet',
-    categoryName: 'Cafés Gourmet',
+    categoryName: 'Cafés Gourmet Grãos',
     images: ['/src/assets/images/regenerated_image_1796490292901.png'],
     price: 34.9,
     promoPrice: 29.9,
@@ -107,12 +107,12 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
     categoryId: 'cafe-moido',
     categoryName: 'Café Moído',
     images: ['/src/assets/images/regenerated_image_1796491091449.png'],
-    price: 42.9,
-    promoPrice: null,
-    weight: '250g',
+    price: 34.9,
+    promoPrice: 29.9,
+    weight: '500g',
     variants: [
-      { id: 'v-500g-pó', label: '500g · Moagem fina', weight: '250g', price: 42.9, promoPrice: null, sku: 'MRC-MD-500' },
-      { id: 'v-1kg-pó', label: '1kg · Moagem fina', weight: '500g', price: 79.9, promoPrice: null, sku: 'MRC-MD-1000' },
+      { id: 'v-500g-Moído', label: '500g · Moagem fina', weight: '500g', price: 42.9, promoPrice: null, sku: 'MRC-MD-500' },
+      { id: 'v-1kg-Moído', label: '1kg · Moagem fina', weight: '1kg', price: 79.9, promoPrice: null, sku: 'MRC-MD-1000' },
     ],
     coffeeType: 'Meia torra',
     grindType: 'Moído fina (Coado)',
@@ -139,8 +139,8 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
     categoryId: 'kits-de-cafe',
     categoryName: 'Kits de Café',
     images: ['/src/assets/images/product_castelo_kit_1796487351126.jpg'],
-    price: 169.9,
-    promoPrice: 149.9,
+    price: 89.9,
+    promoPrice: 79.9,
     weight: '500g + Coador',
     variants: [
       { id: 'v-kit-padrao', label: 'Kit Padrão (2x 250g)', weight: '500g', price: 169.9, promoPrice: 149.9, sku: 'MRC-KIT-01' },
