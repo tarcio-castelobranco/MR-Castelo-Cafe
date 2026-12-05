@@ -24,7 +24,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   whatsappNumber: '5531900000000',
   instagramUrl: 'https://instagram.com/mrcastelocafe',
   facebookUrl: '',
-  storeAddress: 'Rua Valeria Ciccone 794 - Guaruja - SP ',
+  storeAddress: 'Guaruja - SP ',
   pickupAddress: 'Ponto de Retirada MR Castelo Café — Rua Valeria Ciccone 794 - Guaruja - SP 11431-110',
   pickupHours: 'Segunda a Sexta, 09h às 18h',
   pixKey: '',
