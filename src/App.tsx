@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AdminGoogleLoginModal } from './components/AdminGoogleLoginModal';
 import { CartDrawer } from './components/CartDrawer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header, type AppRoute } from './components/Header';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import {
   DEFAULT_CATEGORIES,
@@ -14,9 +12,6 @@ import {
   DEFAULT_HERO_BANNER,
   DEFAULT_STORE_SETTINGS,
 } from './lib/demoSeed';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { CustomerAccountPage } from './pages/CustomerAccountPage';
 import { HomePage } from './pages/HomePage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import {
@@ -38,7 +33,6 @@ import type {
 
 function StorefrontShell() {
   const [route, setRoute] = useState<AppRoute>({ page: 'home' });
-  const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
   const [banners, setBanners] = useState<Banner[]>([DEFAULT_HERO_BANNER]);
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
@@ -98,12 +92,7 @@ function StorefrontShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F4EC]">
-      <Header
-        settings={settings}
-        route={route}
-        onNavigate={handleNavigate}
-        onOpenAdminLogin={() => setAdminLoginOpen(true)}
-      />
+      <Header settings={settings} route={route} onNavigate={handleNavigate} />
 
       <div className="flex-1">
         {route.page === 'home' && (
@@ -115,8 +104,6 @@ function StorefrontShell() {
             coupons={coupons}
             usingDemoFallback={usingDemoFallback}
             onSelectProduct={(prod) => handleNavigate({ page: 'product', productId: prod.id })}
-            onGoAccount={() => handleNavigate({ page: 'account' })}
-            onOpenAdminLogin={() => setAdminLoginOpen(true)}
           />
         )}
 
@@ -128,45 +115,12 @@ function StorefrontShell() {
             onSelectProduct={(prod) => handleNavigate({ page: 'product', productId: prod.id })}
           />
         )}
-
-        {route.page === 'checkout' && (
-          <CheckoutPage
-            settings={settings}
-            zones={zones}
-            onBack={() => handleNavigate({ page: 'home' }, 'catalogo')}
-            onOrderComplete={() => handleNavigate({ page: 'account' })}
-            onCatalogRefresh={loadStoreData}
-          />
-        )}
-
-        {route.page === 'account' && (
-          <CustomerAccountPage
-            onBack={() => handleNavigate({ page: 'home' })}
-            onGoAdmin={() => handleNavigate({ page: 'admin' })}
-            onOpenAdminLogin={() => setAdminLoginOpen(true)}
-          />
-        )}
-
-        {route.page === 'admin' && (
-          <AdminDashboardPage
-            settings={settings}
-            onBackToStore={() => handleNavigate({ page: 'home' })}
-            onStoreDataChanged={loadStoreData}
-          />
-        )}
       </div>
 
       <CartDrawer
         settings={settings}
         zones={zones}
         demoCoupons={usingDemoFallback ? DEFAULT_COUPONS : []}
-        onCheckout={() => handleNavigate({ page: 'checkout' })}
-      />
-
-      <AdminGoogleLoginModal
-        open={adminLoginOpen}
-        onClose={() => setAdminLoginOpen(false)}
-        onOpenAdminPanel={() => handleNavigate({ page: 'admin' })}
       />
 
       <OfflineIndicator />
@@ -177,11 +131,9 @@ function StorefrontShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <CartProvider>
-          <StorefrontShell />
-        </CartProvider>
-      </AuthProvider>
+      <CartProvider>
+        <StorefrontShell />
+      </CartProvider>
     </ErrorBoundary>
   );
 }

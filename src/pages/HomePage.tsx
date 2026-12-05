@@ -14,8 +14,6 @@ interface HomePageProps {
   coupons: Coupon[];
   usingDemoFallback: boolean;
   onSelectProduct: (product: Product) => void;
-  onGoAccount: () => void;
-  onOpenAdminLogin?: () => void;
 }
 
 const DEMO_TESTIMONIALS = [
@@ -47,8 +45,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   coupons,
   usingDemoFallback,
   onSelectProduct,
-  onGoAccount,
-  onOpenAdminLogin,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -166,21 +162,6 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Catalog & Featured Collection */}
       <section id="catalogo" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        {usingDemoFallback && (
-          <div className="mb-8 rounded-xl border border-[#C49A54]/40 bg-white px-5 py-3.5 text-xs text-[#493326] flex flex-wrap items-center justify-between gap-3">
-            <span>
-              Exibindo catálogo inicial de demonstração. Administradores podem publicar e editar produtos reais diretamente no Painel Administrativo.
-            </span>
-            <button
-              type="button"
-              onClick={onGoAccount}
-              className="font-semibold text-[#2B1B14] underline underline-offset-4 whitespace-nowrap"
-            >
-              Acessar conta / painel
-            </button>
-          </div>
-        )}
-
         {/* Featured Spotlight */}
         {featuredProducts.length > 0 && selectedCategoryId === 'all' && !searchQuery && (
           <div className="mb-14">
@@ -433,7 +414,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           ))}
         </div>
 
-        {/* Newsletter */}
+        {/* Newsletter 
         <div className="mt-14 rounded-xl bg-[#E9DCC8]/55 border border-[#493326]/10 p-6 sm:p-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
@@ -487,7 +468,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Não foi possível concluir o cadastro agora. Tente novamente.
             </p>
           )}
-        </div>
+        </div> */}
       </section>
 
       {/* Footer */}
@@ -532,22 +513,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <a href="#origem" className="hover:text-white transition-colors">
                   Origem em Minas Gerais
                 </a>
-                <button
-                  type="button"
-                  onClick={onGoAccount}
-                  className="hover:text-white transition-colors"
-                >
-                  Minha conta e pedidos
-                </button>
-                {onOpenAdminLogin && (
-                  <button
-                    type="button"
-                    onClick={onOpenAdminLogin}
-                    className="hover:text-white transition-colors"
-                  >
-                    Acesso Administrativo
-                  </button>
-                )}
                 {settings.instagramUrl && (
                   <a
                     href={settings.instagramUrl}

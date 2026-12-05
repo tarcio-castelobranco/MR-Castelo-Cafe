@@ -1,31 +1,23 @@
 import React, { useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import type { StoreSettings } from '../types/store';
 
 export type AppRoute =
   | { page: 'home' }
-  | { page: 'product'; productId: string }
-  | { page: 'checkout' }
-  | { page: 'account' }
-  | { page: 'admin' };
+  | { page: 'product'; productId: string };
 
 interface HeaderProps {
   settings: StoreSettings;
   route: AppRoute;
   onNavigate: (route: AppRoute, hash?: string) => void;
-  onOpenAdminLogin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   settings,
-  route,
   onNavigate,
-  onOpenAdminLogin,
 }) => {
-  const { isAdmin, user } = useAuth();
   const { totalItems, setDrawerOpen } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoError, setLogoError] = useState(false);
@@ -63,7 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </button>
 
-        {/* Zone 2: 4-5 Clean Single-Line Nav Links */}
+        {/* Zone 2: Clean Single-Line Nav Links */}
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#493326]">
           <button
             type="button"
@@ -86,39 +78,6 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Contato
           </button>
-          <button
-            type="button"
-            onClick={() => handleLink({ page: 'account' })}
-            className={`hover:text-[#2B1B14] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              route.page === 'account' ? 'text-[#2B1B14] underline' : ''
-            }`}
-          >
-            {user ? 'Minha Conta' : 'Entrar'}
-          </button>
-          {isAdmin ? (
-            <button
-              type="button"
-              onClick={() => handleLink({ page: 'admin' })}
-              className={`hover:text-[#2B1B14] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-                route.page === 'admin' ? 'text-[#C49A54] font-semibold underline' : ''
-              }`}
-            >
-              Painel Admin
-            </button>
-          ) : (
-            onOpenAdminLogin && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenAdminLogin();
-                }}
-                className="hover:text-[#2B1B14] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-              >
-                Área Admin
-              </button>
-            )
-          )}
         </nav>
 
         {/* Zone 3: 1 Primary Action + Mobile Menu Trigger */}
@@ -167,35 +126,6 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Contato e Retirada
           </button>
-          <button
-            type="button"
-            onClick={() => handleLink({ page: 'account' })}
-            className="block w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40"
-          >
-            {user ? 'Minha Conta e Pedidos' : 'Entrar / Cadastrar'}
-          </button>
-          {isAdmin ? (
-            <button
-              type="button"
-              onClick={() => handleLink({ page: 'admin' })}
-              className="block w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#C49A54] bg-[#2B1B14]"
-            >
-              Painel Administrativo
-            </button>
-          ) : (
-            onOpenAdminLogin && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenAdminLogin();
-                }}
-                className="block w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40"
-              >
-                Área Admin (Google)
-              </button>
-            )
-          )}
           <div className="pt-2">
             <PWAInstallButton />
           </div>
