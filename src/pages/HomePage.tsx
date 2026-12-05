@@ -198,10 +198,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <h3 className="mt-1.5 font-display text-2xl sm:text-3xl font-semibold text-white">
                 {promoBanners[0]?.title || 'Condições especiais para a sua próxima xícara'}
               </h3>
-              <p className="mt-1.5 text-sm text-[#E9DCC8] max-w-2xl">
-                {promoBanners[0]?.subtitle ||
-                  'Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.'}
-              </p>
+              
             </div>
 
             {coupons.length > 0 && (
