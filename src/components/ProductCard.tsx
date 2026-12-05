@@ -14,7 +14,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) =
   const { addItem } = useCart();
   const hasPromo = Boolean(product.promoPrice && product.promoPrice > 0 && product.promoPrice < product.price);
   const displayPrice = hasPromo ? product.promoPrice! : product.price;
-  const outOfStock = product.stockAvailable <= 0;
   const defaultVariant = product.variants && product.variants.length > 0 ? product.variants[0] : undefined;
 
   return (
@@ -39,12 +38,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) =
             <>
               <span aria-hidden="true">·</span>
               <span className="whitespace-nowrap">{product.weight}</span>
-            </>
-          )}
-          {product.isDemo && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="whitespace-nowrap text-[#C49A54]">Demo</span>
             </>
           )}
         </div>
@@ -77,12 +70,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) =
 
           <button
             type="button"
-            disabled={outOfStock}
             onClick={() => addItem(product, 1, defaultVariant)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2B1B14] px-3.5 py-2 text-xs font-medium text-[#F8F4EC] hover:bg-[#493326] disabled:bg-[#E9DCC8] disabled:text-[#493326]/70 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2B1B14] px-3.5 py-2 text-xs font-medium text-[#F8F4EC] hover:bg-[#493326] transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
           >
             <ShoppingBag className="h-3.5 w-3.5 text-[#C49A54]" />
-            <span>{outOfStock ? 'Esgotado' : 'Adicionar'}</span>
+            <span>Adicionar</span>
           </button>
         </div>
       </div>

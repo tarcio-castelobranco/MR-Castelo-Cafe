@@ -38,7 +38,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   const originalPrice = selectedVariant ? selectedVariant.price : product.price;
   const hasPromo = activePrice < originalPrice;
-  const outOfStock = product.stockAvailable <= 0;
 
   const relatedProducts = useMemo(() => {
     const sameCat = allProducts.filter(
@@ -52,15 +51,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   }, [allProducts, product]);
 
   const handleAdd = () => {
-    if (outOfStock) return;
     addItem(product, quantity, selectedVariant);
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1800);
   };
 
   const specs: { label: string; value: string }[] = [
-    { label: 'Origem', value: product.origin },
-    { label: 'Região produtora', value: product.producingRegion },
+    { label: 'Região produtora', value: product.producingRegion || 'Minas Gerais' },
     { label: 'Tipo de café', value: product.coffeeType },
     { label: 'Tipo de moagem', value: product.grindType },
     { label: 'Peso / Apresentação', value: selectedVariant?.weight || product.weight },
@@ -115,12 +112,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             <div>
               <div className="flex items-center gap-2 text-xs text-[#493326]/80">
                 <span>{product.categoryName || 'Café'}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">SKU {selectedVariant?.sku || product.sku}</span>
-                {product.isDemo && (
+                {product.weight && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#C49A54]">Item de demonstração</span>
+                    <span>{selectedVariant?.weight || product.weight}</span>
                   </>
                 )}
               </div>
@@ -140,15 +135,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               )}
               <p className="text-3xl font-semibold text-[#2B1B14] tabular-nums">
                 {formatBRL(activePrice)}
-              </p>
-              <p className="mt-1.5 text-xs text-[#493326]">
-                {outOfStock ? (
-                  <span className="text-red-700 font-medium">Produto temporariamente esgotado</span>
-                ) : (
-                  <span>
-                    Disponível em estoque: <strong className="tabular-nums">{product.stockAvailable}</strong> unidade(s)
-                  </span>
-                )}
               </p>
             </div>
 
@@ -184,7 +170,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  disabled={outOfStock || quantity <= 1}
+                  disabled={quantity <= 1}
                   aria-label="Diminuir quantidade"
                   className="px-3.5 py-3 text-[#2B1B14] disabled:opacity-40"
                 >
@@ -193,8 +179,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <span className="px-4 text-sm font-semibold tabular-nums">{quantity}</span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.min(product.stockAvailable, q + 1))}
-                  disabled={outOfStock || quantity >= product.stockAvailable}
+                  onClick={() => setQuantity((q) => q + 1)}
+                  disabled={quantity >= 99}
                   aria-label="Aumentar quantidade"
                   className="px-3.5 py-3 text-[#2B1B14] disabled:opacity-40"
                 >
@@ -204,9 +190,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               <button
                 type="button"
-                disabled={outOfStock}
                 onClick={handleAdd}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#2B1B14] px-6 py-3.5 text-sm font-medium text-[#F8F4EC] hover:bg-[#493326] disabled:bg-[#E9DCC8] disabled:text-[#493326]/70 transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#2B1B14] px-6 py-3.5 text-sm font-medium text-[#F8F4EC] hover:bg-[#493326] transition-colors"
               >
                 {addedFeedback ? (
                   <>
@@ -216,7 +201,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 ) : (
                   <>
                     <ShoppingBag className="h-4 w-4 text-[#C49A54]" />
-                    <span>{outOfStock ? 'Indisponível' : 'Adicionar ao carrinho'}</span>
+                    <span>Adicionar ao carrinho</span>
                   </>
                 )}
               </button>

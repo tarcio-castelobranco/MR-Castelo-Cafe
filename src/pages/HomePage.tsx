@@ -16,22 +16,22 @@ interface HomePageProps {
   onSelectProduct: (product: Product) => void;
 }
 
-const DEMO_TESTIMONIALS = [
+const TESTIMONIALS = [
   {
     name: 'Mariana Andrade',
-    role: 'Cliente de demonstração · Belo Horizonte, MG',
+    role: 'Cliente · Belo Horizonte, MG',
     quote:
       'Aroma marcante desde a abertura do pacote. Passamos a comprar o café em grãos mensalmente para o preparo matinal em casa.',
   },
   {
     name: 'Henrique Moreira',
-    role: 'Cliente de demonstração · Juiz de Fora, MG',
+    role: 'Cliente · Juiz de Fora, MG',
     quote:
       'Entrega pontual, embalagem bem vedada e moagem uniforme para o coador. Transmite o cuidado típico do café mineiro.',
   },
   {
     name: 'Camila Rezende',
-    role: 'Cliente de demonstração · São Paulo, SP',
+    role: 'Cliente · São Paulo, SP',
     quote:
       'Presenteei minha família com o kit de degustação e todos elogiaram a apresentação e o sabor equilibrado na xícara.',
   },
@@ -153,7 +153,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 href="#origem"
                 className="inline-flex items-center rounded-lg border border-[#E9DCC8]/35 px-5 py-3.5 text-sm font-medium text-[#F8F4EC] hover:bg-white/10 transition-colors whitespace-nowrap"
               >
-                A origem em Minas
+                Sobre a MR Castelo
               </a>
             </div>
           </div>
@@ -180,7 +180,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredProducts.slice(0, 3).map((product) => (
+              {featuredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} onSelect={onSelectProduct} />
               ))}
             </div>
@@ -238,7 +238,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
               <div>
                 <p className="text-xs font-medium tracking-wider uppercase text-[#C49A54]">
-                  Origem & Tradição
+                  Nossa Tradição
                 </p>
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#2B1B14] text-balance">
                   {settings.originTitle}
@@ -261,13 +261,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div>
                   <p className="text-sm font-semibold text-[#2B1B14]">Seleção transparente</p>
                   <p className="mt-1 text-xs text-[#493326]/85 leading-relaxed">
-                    Cada produto exibe origem, região produtora e moagem informadas no cadastro.
+                    Cada produto exibe a região produtora (Minas Gerais) e a moagem indicada.
                   </p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-[#2B1B14]">Controle de frescor</p>
                   <p className="mt-1 text-xs text-[#493326]/85 leading-relaxed">
-                    Estoque atualizado em tempo real para você receber sempre lotes disponíveis.
+                    Torra recente e embalagem especial para preservar sempre o aroma e o sabor originais.
                   </p>
                 </div>
                 <div>
@@ -300,12 +300,12 @@ export const HomePage: React.FC<HomePageProps> = ({
             </h2>
           </div>
           <span className="text-xs text-[#493326]/75">
-            Exemplos ilustrativos de avaliação de clientes
+            Avaliações de quem já experimentou
           </span>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {DEMO_TESTIMONIALS.map((t) => (
+          {TESTIMONIALS.map((t) => (
             <blockquote
               key={t.name}
               className="flex flex-col justify-between rounded-xl bg-white p-6 border border-[#493326]/10"
@@ -360,7 +360,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Catálogo de produtos
                 </a>
                 <a href="#origem" className="hover:text-white transition-colors">
-                  Origem em Minas Gerais
+                  Sobre a MR Castelo
                 </a>
                 {settings.instagramUrl && (
                   <a

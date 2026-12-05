@@ -250,7 +250,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         </button>
                       </div>
                       <p className="mt-0.5 text-xs text-[#493326]/80">
-                        {item.variantLabel} · SKU {item.sku}
+                        {item.variantLabel}
                       </p>
                       <div className="mt-3 flex items-center justify-between">
                         <div className="inline-flex items-center rounded-lg border border-[#493326]/20 bg-[#F8F4EC]">
@@ -268,7 +268,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                            disabled={item.quantity >= item.maxStock}
+                            disabled={item.quantity >= 99}
                             aria-label="Aumentar quantidade"
                             className="px-2.5 py-1.5 text-[#2B1B14] hover:bg-[#E9DCC8]/50 disabled:opacity-40"
                           >

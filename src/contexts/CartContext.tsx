@@ -66,8 +66,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [appliedCoupon]);
 
   const addItem = useCallback((product: Product, quantity = 1, variant?: ProductVariant) => {
-    if (product.stockAvailable <= 0) return;
-
     const unitPrice = variant
       ? variant.promoPrice && variant.promoPrice > 0
         ? variant.promoPrice
@@ -84,10 +82,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setItems((prev) => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
-        const nextQty = Math.min(product.stockAvailable, existing.quantity + quantity);
+        const nextQty = existing.quantity + quantity;
         return prev.map((i) =>
           i.key === key
-            ? { ...i, quantity: nextQty, unitPrice, maxStock: product.stockAvailable }
+            ? { ...i, quantity: nextQty, unitPrice, maxStock: 999 }
             : i
         );
       }
@@ -103,8 +101,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           weight,
           sku,
           unitPrice,
-          quantity: Math.min(product.stockAvailable, Math.max(1, quantity)),
-          maxStock: product.stockAvailable,
+          quantity: Math.max(1, quantity),
+          maxStock: 999,
         },
       ];
     });

@@ -69,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => handleLink({ page: 'home' }, 'origem')}
             className="hover:text-[#2B1B14] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
-            Origem
+            Sobre nós
           </button>
           <button
             type="button"
@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => handleLink({ page: 'home' }, 'origem')}
             className="block w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40"
           >
-            A Origem em Minas
+            Sobre nós
           </button>
           <button
             type="button"
