@@ -13,7 +13,7 @@ export const STUDIO_IMAGE_GALLERY = [
   },
   {
     label: 'Xícara Espresso e Café Moído',
-    url: '/src/assets/images/product_castelo_moido_1796487350580.jpg',
+    url: '/src/assets/images/regenerated_image_1796491091449.png',
   },
   {
     label: 'Kit Degustação e Coador',

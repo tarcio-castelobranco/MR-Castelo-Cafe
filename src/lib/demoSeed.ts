@@ -105,7 +105,7 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
       'Produto de demonstração do catálogo inicial MR Castelo Café. Personalize descrição, região produtora, características sensoriais informadas pelo produtor e estoque pelo painel administrativo.',
     categoryId: 'cafe-moido',
     categoryName: 'Café Moído',
-    images: ['/src/assets/images/product_castelo_moido_1796487350580.jpg'],
+    images: ['/src/assets/images/regenerated_image_1796491091449.png'],
     price: 42.9,
     promoPrice: null,
     weight: '250g',
