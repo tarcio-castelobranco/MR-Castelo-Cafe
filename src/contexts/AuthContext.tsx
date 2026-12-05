@@ -1,6 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signOut,
   type User,
@@ -16,28 +18,35 @@ export interface AdminGisSession {
   sessionToken: string;
 }
 
+export const AUTHORIZED_ADMIN_EMAILS = ['tarciocastelo@gmail.com'];
+
+export function isAuthorizedAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return AUTHORIZED_ADMIN_EMAILS.includes(email.trim().toLowerCase());
+}
+
 interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   isAdmin: boolean;
+  firebaseAdminReady: boolean;
   authReady: boolean;
   signingIn: boolean;
   adminGisSession: AdminGisSession | null;
   setAdminGisSession: (session: AdminGisSession | null) => void;
   clearAdminGisSession: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  signInWithGoogleIdToken: (idToken: string) => Promise<boolean>;
   signOutUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const BOOTSTRAP_ADMIN_EMAIL = 'tarciocastelo@gmail.com';
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [firebaseIsAdmin, setFirebaseIsAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [adminGisSession, setAdminGisSession] = useState<AdminGisSession | null>(null);
@@ -45,7 +54,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const syncUser = useCallback(async (firebaseUser: User | null) => {
     if (!firebaseUser) {
       setProfile(null);
-      setIsAdmin(false);
+      setFirebaseIsAdmin(false);
       return;
     }
 
@@ -58,20 +67,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setProfile(synced);
 
       const emailVerified = firebaseUser.emailVerified;
-      const isBootstrapAdmin =
-        emailVerified && firebaseUser.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL;
+      const isBootstrapAdmin = emailVerified && isAuthorizedAdminEmail(firebaseUser.email);
 
       if (isBootstrapAdmin) {
-        setIsAdmin(true);
+        setFirebaseIsAdmin(true);
       } else {
         const roleDoc = await getUserRole(firebaseUser.uid);
-        setIsAdmin(Boolean(emailVerified && roleDoc?.role === 'admin'));
+        setFirebaseIsAdmin(Boolean(emailVerified && roleDoc?.role === 'admin'));
       }
     } catch (err) {
       console.error('Erro ao sincronizar perfil:', err);
-      setIsAdmin(
-        Boolean(firebaseUser.emailVerified && firebaseUser.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL)
-      );
+      setFirebaseIsAdmin(Boolean(firebaseUser.emailVerified && isAuthorizedAdminEmail(firebaseUser.email)));
     }
   }, []);
 
@@ -87,9 +93,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithGoogle = useCallback(async () => {
     setSigningIn(true);
     try {
+      googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, googleAuthProvider);
     } finally {
       setSigningIn(false);
+    }
+  }, []);
+
+  const signInWithGoogleIdToken = useCallback(async (idToken: string): Promise<boolean> => {
+    try {
+      const credential = GoogleAuthProvider.credential(idToken);
+      await signInWithCredential(auth, credential);
+      return true;
+    } catch {
+      return false;
     }
   }, []);
 
@@ -113,18 +130,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [syncUser]);
 
+  const isAdmin =
+    firebaseIsAdmin || Boolean(adminGisSession && isAuthorizedAdminEmail(adminGisSession.email));
+
   return (
     <AuthContext.Provider
       value={{
         user,
         profile,
         isAdmin,
+        firebaseAdminReady: firebaseIsAdmin,
         authReady,
         signingIn,
         adminGisSession,
         setAdminGisSession,
         clearAdminGisSession,
         signInWithGoogle,
+        signInWithGoogleIdToken,
         signOutUser,
         refreshProfile,
       }}

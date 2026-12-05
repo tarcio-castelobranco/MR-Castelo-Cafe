@@ -256,6 +256,10 @@ async function startServer() {
   // nas variáveis de ambiente separados por vírgula.
   // ============================================================================
   const DEFAULT_AUTHORIZED_ADMIN_GMAILS = ['tarciocastelo@gmail.com'];
+  const DEFAULT_PUBLIC_GOOGLE_CLIENT_IDS = [
+    '328396787659-pjejinucpua332812v429uql31h8adlu.apps.googleusercontent.com',
+    '328396787659-j78g3uess2q3ecq0at3begee99s5e7bo.apps.googleusercontent.com',
+  ];
   const SESSION_SIGNING_SECRET =
     process.env.AUTH_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 
@@ -265,6 +269,18 @@ async function startServer() {
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
     return Array.from(new Set([...DEFAULT_AUTHORIZED_ADMIN_GMAILS, ...envList]));
+  }
+
+  function getAllowedGoogleClientIds(): string[] {
+    const envIds = [
+      process.env.GOOGLE_CLIENT_ID || '',
+      process.env.VITE_GOOGLE_CLIENT_ID || '',
+    ]
+      .flatMap((v) => v.split(','))
+      .map((v) => v.trim())
+      .filter((v) => v && v !== 'SEU_CLIENT_ID_DO_GOOGLE_AQUI');
+
+    return Array.from(new Set([...envIds, ...DEFAULT_PUBLIC_GOOGLE_CLIENT_IDS]));
   }
 
   let cachedGoogleJwks: { keys: Array<Record<string, unknown>>; expiresAt: number } | null = null;
@@ -286,7 +302,7 @@ async function startServer() {
     return keys;
   }
 
-  async function verifyGoogleIdToken(credential: string, expectedClientId: string) {
+  async function verifyGoogleIdToken(credential: string, allowedClientIds: string[]) {
     const parts = credential.split('.');
     if (parts.length !== 3) {
       throw new Error('Token JWT inválido.');
@@ -342,7 +358,7 @@ async function startServer() {
     if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) {
       throw new Error('Token Google expirado.');
     }
-    if (payload.aud !== expectedClientId) {
+    if (!payload.aud || !allowedClientIds.includes(payload.aud)) {
       throw new Error('Audiência (Client ID) do token não corresponde à aplicação.');
     }
     if (!payload.email_verified || typeof payload.email !== 'string') {
@@ -407,20 +423,15 @@ async function startServer() {
         return res.status(400).json({ error: 'Token credential do Google é obrigatório.' });
       }
 
-      const expectedClientId = (
-        process.env.GOOGLE_CLIENT_ID ||
-        process.env.VITE_GOOGLE_CLIENT_ID ||
-        ''
-      ).trim();
-
-      if (!expectedClientId || expectedClientId === 'SEU_CLIENT_ID_DO_GOOGLE_AQUI') {
+      const allowedClientIds = getAllowedGoogleClientIds();
+      if (allowedClientIds.length === 0) {
         return res.status(503).json({
           error:
             'GOOGLE_CLIENT_ID ainda não configurado no servidor (.env / Secrets) para validar tokens OAuth.',
         });
       }
 
-      const verifiedUser = await verifyGoogleIdToken(credential, expectedClientId);
+      const verifiedUser = await verifyGoogleIdToken(credential, allowedClientIds);
       const allowedEmails = getAuthorizedAdminEmails();
 
       if (!allowedEmails.includes(verifiedUser.email)) {

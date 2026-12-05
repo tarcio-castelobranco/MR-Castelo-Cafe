@@ -17,7 +17,7 @@ const GOOGLE_CLIENT_ID =
 // ============================================================================
 const ADMINISTRADORES_AUTORIZADOS: string[] = [
   'tarciocastelo@gmail.com',
-];
+].map((email) => email.trim().toLowerCase());
 
 interface GoogleJwtPayload {
   name?: string;
@@ -103,10 +103,12 @@ export const AdminGoogleLoginCard: React.FC<AdminGoogleLoginContentProps> = ({
     user,
     profile,
     isAdmin,
+    firebaseAdminReady,
     signingIn,
     adminGisSession,
     setAdminGisSession,
     signInWithGoogle,
+    signInWithGoogleIdToken,
     signOutUser,
   } = useAuth();
 
@@ -187,13 +189,16 @@ export const AdminGoogleLoginCard: React.FC<AdminGoogleLoginContentProps> = ({
           picture: getSafeAvatarUrl(data.admin?.picture) || picture,
           sessionToken: data.sessionToken,
         });
+
+        // Sincroniza automaticamente a credencial com o Firebase Auth para acesso ao painel
+        await signInWithGoogleIdToken(tokenJwt);
       } catch {
         setAuthError('Erro de conexão ao validar autenticação no servidor.');
       } finally {
         setVerifying(false);
       }
     },
-    [setAdminGisSession]
+    [setAdminGisSession, signInWithGoogleIdToken]
   );
 
   // Carrega dinamicamente o script oficial https://accounts.google.com/gsi/client
@@ -331,18 +336,18 @@ export const AdminGoogleLoginCard: React.FC<AdminGoogleLoginContentProps> = ({
             </div>
           </div>
 
-          {!isAdmin && (
+          {!firebaseAdminReady && (
             <div className="rounded-xl border border-[#C49A54]/45 bg-[#F8F4EC] p-3.5 space-y-2.5 text-xs text-[#493326]">
               <p>
-                Sua sessão Google foi validada. Para gerenciar produtos e pedidos no banco de dados da loja, conecte sua sessão ao painel:
+                Sua sessão de administrador está autorizada. Se precisar editar produtos ou pedidos diretamente no banco de dados, sincronize também com o Firebase:
               </p>
               <button
                 type="button"
                 disabled={signingIn}
                 onClick={signInWithGoogle}
-                className="w-full min-h-[40px] rounded-lg bg-[#2B1B14] px-4 py-2 text-xs font-medium text-[#F8F4EC] hover:bg-[#493326] transition-colors"
+                className="w-full min-h-[40px] rounded-lg border border-[#493326]/20 bg-white px-4 py-2 text-xs font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40 transition-colors"
               >
-                {signingIn ? 'Conectando ao painel...' : 'Sincronizar acesso ao Painel Admin'}
+                {signingIn ? 'Sincronizando...' : 'Sincronizar banco de dados (tarciocastelo@gmail.com)'}
               </button>
             </div>
           )}

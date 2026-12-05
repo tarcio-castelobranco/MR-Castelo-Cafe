@@ -111,9 +111,13 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   onBackToStore,
   onStoreDataChanged,
 }) => {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, firebaseAdminReady, adminGisSession, signInWithGoogle, signingIn } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [loading, setLoading] = useState(true);
+  const [syncNotice, setSyncNotice] = useState(false);
+
+  const adminUid = user?.uid || adminGisSession?.email || 'tarciocastelo@gmail.com';
+  const adminEmail = user?.email || adminGisSession?.email || 'tarciocastelo@gmail.com';
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -131,6 +135,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const loadAdminData = useCallback(async () => {
     if (!isAdmin) return;
     setLoading(true);
+    setSyncNotice(false);
     try {
       const [prods, cats, movs, ords, profs, rls, coups, bans, zns] = await Promise.all([
         getAllProductsAdmin(),
@@ -152,6 +157,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       setCoupons(coups);
       setBanners(bans);
       setZones(zns);
+    } catch (err) {
+      console.error('Erro ao carregar dados administrativos:', err);
+      setSyncNotice(true);
     } finally {
       setLoading(false);
     }
@@ -217,7 +225,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     };
   }, [orders, products, profiles]);
 
-  if (!user || !isAdmin) {
+  if (!isAdmin) {
     return (
       <div className="min-h-screen bg-[#F8F4EC] flex flex-col items-center justify-center p-6 gap-5">
         <AdminGoogleLoginCard isModal={false} onOpenAdminPanel={loadAdminData} />
@@ -253,11 +261,11 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             <h1 className="font-display text-3xl font-semibold">Painel Administrativo — {settings.brandName}</h1>
           </div>
 
-          {products.length === 0 && !loading && (
+          {products.length === 0 && !loading && !syncNotice && (
             <button
               type="button"
               onClick={async () => {
-                await seedDemoCatalogAdmin(user.uid);
+                await seedDemoCatalogAdmin(adminUid);
                 await refreshAll();
               }}
               className="rounded-lg bg-[#C49A54] px-4 py-2.5 text-xs font-semibold text-[#2B1B14] hover:bg-[#d2aa65]"
@@ -266,6 +274,25 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             </button>
           )}
         </div>
+
+        {(syncNotice || !firebaseAdminReady) && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C49A54]/50 bg-white px-4 py-3 text-xs text-[#493326]">
+            <span>
+              Conectado como <strong>{adminEmail}</strong>. Sincronize com a conta Google do banco de dados caso os registros ainda não tenham carregado.
+            </span>
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={async () => {
+                await signInWithGoogle();
+                await loadAdminData();
+              }}
+              className="rounded-lg bg-[#2B1B14] px-3.5 py-2 font-medium text-[#F8F4EC] hover:bg-[#493326]"
+            >
+              {signingIn ? 'Sincronizando...' : 'Sincronizar banco de dados'}
+            </button>
+          </div>
+        )}
 
         {/* Mobile Horizontal Tabs */}
         <div className="lg:hidden flex gap-2 overflow-x-auto py-4">
@@ -413,11 +440,11 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       setProductModalOpen(true);
                     }}
                     onDuplicateProduct={async (p) => {
-                      await duplicateProduct(p, user.uid);
+                      await duplicateProduct(p, adminUid);
                       await refreshAll();
                     }}
                     onToggleActive={async (p) => {
-                      await saveProductWithInventory({ ...p, active: !p.active }, user.uid, p);
+                      await saveProductWithInventory({ ...p, active: !p.active }, adminUid, p);
                       await refreshAll();
                     }}
                     onDeleteProduct={async (id) => {
@@ -451,7 +478,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         type,
                         quantity,
                         reason,
-                        adminUid: user.uid,
+                        adminUid,
                       });
                       await refreshAll();
                     }}
@@ -470,7 +497,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     }) => {
                       await updateOrderStatusAdmin({
                         ...params,
-                        adminEmail: user.email || 'admin',
+                        adminEmail,
                       });
                       await refreshAll();
                     }}
@@ -507,7 +534,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   <AdminPromotionsSection
                     products={products}
                     onQuickUpdateProduct={async (p, changes) => {
-                      await saveProductWithInventory({ ...p, ...changes }, user.uid, p);
+                      await saveProductWithInventory({ ...p, ...changes }, adminUid, p);
                       await refreshAll();
                     }}
                   />
@@ -548,7 +575,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       await refreshAll();
                     }}
                     onSeedDemo={async () => {
-                      await seedDemoCatalogAdmin(user.uid);
+                      await seedDemoCatalogAdmin(adminUid);
                       await refreshAll();
                     }}
                   />
@@ -568,7 +595,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             setEditingProduct(null);
           }}
           onSave={async (payload, existing) => {
-            await saveProductWithInventory(payload, user.uid, existing);
+            await saveProductWithInventory(payload, adminUid, existing);
             await refreshAll();
           }}
         />
