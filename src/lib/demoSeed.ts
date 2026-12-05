@@ -51,7 +51,7 @@ export const DEFAULT_HERO_BANNER: Banner = {
 };
 
 export const DEFAULT_CATEGORIES: Omit<Category, 'createdAt' | 'updatedAt'>[] = [
-  { id: 'cafes-gourmet', name: 'Cafés Gourmet', slug: 'cafes-gourmet', description: 'Seleções equilibradas para o preparo diário exigente.', sortOrder: 1, active: true },
+  { id: 'cafes-gourmet', name: 'Café Gourmet (Grãos)', slug: 'cafes-gourmet', description: 'Seleções equilibradas para o preparo diário exigente.', sortOrder: 1, active: true },
   { id: 'cafes-especiais', name: 'Cafés Especiais', slug: 'cafes-especiais', description: 'Lotes selecionados das regiões de altitude de Minas Gerais.', sortOrder: 2, active: true },
   { id: 'cafe-em-graos', name: 'Café em Grãos', slug: 'cafe-em-graos', description: 'Grãos inteiros para moagem na hora do preparo.', sortOrder: 3, active: true },
   { id: 'cafe-moido', name: 'Café Moído', slug: 'cafe-moido', description: 'Moagem fresca preparada para coador, prensa ou espresso.', sortOrder: 4, active: true },
