@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "MR Castelo Café",
+  "description": "Loja virtual oficial MR Castelo Café — Cafés gourmet e especiais direto de Minas Gerais.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

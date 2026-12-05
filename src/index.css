@@ -1,1 +1,33 @@
 @import "tailwindcss";
+
+@theme {
+  --color-espresso: #2B1B14;
+  --color-coffee: #493326;
+  --color-gold: #C49A54;
+  --color-beige: #E9DCC8;
+  --color-cream: #F8F4EC;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F8F4EC;
+    color: #2B1B14;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

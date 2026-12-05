@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#2B1B14"/>
+  <rect x="36" y="36" width="440" height="440" rx="76" fill="none" stroke="#C49A54" stroke-width="6" opacity="0.45"/>
+  <path d="M168 176h176l-18 118c-8 50-44 84-70 84s-62-34-70-84l-18-118z" fill="none" stroke="#C49A54" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M344 206h24c22 0 38 16 38 38s-16 38-38 38h-32" fill="none" stroke="#C49A54" stroke-width="18" stroke-linecap="round"/>
+  <path d="M214 140c0-18 14-26 14-44M256 132c0-20 14-28 14-48M298 140c0-18 14-26 14-44" fill="none" stroke="#E9DCC8" stroke-width="12" stroke-linecap="round"/>
+  <text x="256" y="424" text-anchor="middle" font-family="Georgia, serif" font-size="42" font-weight="600" letter-spacing="6" fill="#F8F4EC">MRC</text>
+</svg>
