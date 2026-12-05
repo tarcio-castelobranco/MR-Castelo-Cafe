@@ -43,6 +43,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   banners,
   categories,
   products,
+  coupons,
   usingDemoFallback,
   onSelectProduct,
   onGoAccount,
@@ -298,8 +299,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         )}
 
-        {/* Active Offers */}
-        {(promoProducts.length > 0 || promoBanners.length > 0) && (
+        {/* Active Offers & Coupons */}
+        {(promoProducts.length > 0 || coupons.length > 0 || promoBanners.length > 0) && (
           <div className="mt-14 rounded-xl bg-[#2B1B14] text-[#F8F4EC] p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#C49A54]">
@@ -314,6 +315,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                   'Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.'}
               </p>
             </div>
+
+            {coupons.length > 0 && (
+              <div className="flex flex-wrap gap-3 shrink-0">
+                {coupons.slice(0, 2).map((coupon) => (
+                  <div
+                    key={coupon.id}
+                    className="rounded-lg border border-[#C49A54]/45 bg-[#493326]/60 px-4 py-3"
+                  >
+                    <p className="font-mono text-sm font-semibold tracking-wider text-[#C49A54]">
+                      {coupon.code}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#E9DCC8]">{coupon.description}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </section>

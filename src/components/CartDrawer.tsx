@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
+import { MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { formatBRL } from '../services/paymentService';
+import { getCouponByCode } from '../services/storeService';
 import type { Coupon, DeliveryZone, StoreSettings } from '../types/store';
 import { CoffeeImage } from './CoffeeImage';
 
@@ -23,6 +24,7 @@ interface CartDrawerProps {
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   settings,
+  demoCoupons = [],
 }) => {
   const {
     items,
@@ -32,7 +34,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     removeItem,
     subtotal,
     totalItems,
+    appliedCoupon,
+    setAppliedCoupon,
+    discountAmount,
+    couponValidationError,
   } = useCart();
+
+  const [couponInput, setCouponInput] = useState('');
+  const [couponStatus, setCouponStatus] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
 
   // Campos do formulário obrigatório de Checkout pelo WhatsApp
   const [customerName, setCustomerName] = useState('');
@@ -44,7 +54,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   if (!drawerOpen) return null;
 
-  const estimatedTotal = subtotal;
+  const estimatedTotal = Math.max(0, subtotal - discountAmount);
 
   // Prioriza o número configurado na constante WHATSAPP_LOJA_NUMERO caso você
   // tenha editado o código acima; caso contrário usa o número do painel admin.
@@ -56,6 +66,31 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       : cleanAdminWhatsapp.length >= 10
         ? cleanAdminWhatsapp
         : cleanCodeWhatsapp;
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCheckingCoupon(true);
+    setCouponStatus(null);
+    try {
+      let found = await getCouponByCode(code);
+      if (!found) {
+        found = demoCoupons.find((c) => c.code.toUpperCase() === code) || null;
+      }
+      if (!found) {
+        setCouponStatus('Cupom não localizado.');
+      } else {
+        setAppliedCoupon(found);
+        setCouponStatus(`Cupom ${found.code} aplicado.`);
+        setCouponInput('');
+      }
+    } catch {
+      setCouponStatus('Não foi possível validar o cupom agora.');
+    } finally {
+      setCheckingCoupon(false);
+    }
+  };
 
   const handleWhatsAppCheckout = () => {
     // 1. Verifica se o carrinho não está vazio e se nome e endereço foram preenchidos
@@ -93,13 +128,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       '*Cafés e itens escolhidos:*',
       itensFormatados,
       '',
+    ];
+
+    if (discountAmount > 0) {
+      linhasMensagem.push(
+        `*Desconto${appliedCoupon ? ` (${appliedCoupon.code})` : ''}:* -${formatBRL(discountAmount)}`
+      );
+    }
+
+    linhasMensagem.push(
       '*Frete:* Grátis para Guarujá (outras regiões a combinar pelo WhatsApp)',
       `*Valor total:* ${formatBRL(estimatedTotal)}`,
       '',
       `*Endereço de entrega:* ${trimmedAddress}`,
       `*Forma de pagamento:* ${paymentMethod}`,
       `*Observações:* ${trimmedNotes || 'Nenhuma'}`,
-    ];
+    );
 
     const mensagemCompleta = linhasMensagem.join('\n');
     const urlWhatsApp = `https://wa.me/${numeroWhatsAppDestino}?text=${encodeURIComponent(
@@ -330,6 +374,58 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none"
                   />
                 </div>
+
+                {/* Campo de cupom posicionado abaixo de Observações */}
+                <div className="pt-2 border-t border-[#493326]/10 space-y-2">
+                  <label
+                    htmlFor="cart-wa-coupon"
+                    className="block text-xs font-medium text-[#2B1B14]"
+                  >
+                    Cupom de desconto (opcional)
+                  </label>
+                  <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#493326]/60" />
+                      <input
+                        id="cart-wa-coupon"
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        placeholder="Código do cupom"
+                        className="w-full rounded-lg border border-[#493326]/20 bg-[#F8F4EC] pl-8 pr-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none uppercase"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={checkingCoupon}
+                      className="rounded-lg border border-[#493326]/25 px-3.5 py-2 text-xs font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40 whitespace-nowrap"
+                    >
+                      {checkingCoupon ? 'Validando...' : 'Aplicar'}
+                    </button>
+                  </form>
+
+                  {appliedCoupon && (
+                    <div className="flex items-center justify-between text-xs text-[#493326] bg-[#F8F4EC] px-3 py-2 rounded-lg">
+                      <span>
+                        Cupom <strong>{appliedCoupon.code}</strong>
+                        {couponValidationError ? ` — ${couponValidationError}` : ''}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(null);
+                          setCouponStatus(null);
+                        }}
+                        className="text-xs underline hover:text-[#2B1B14]"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  )}
+                  {couponStatus && !appliedCoupon && (
+                    <p className="text-xs text-[#493326]">{couponStatus}</p>
+                  )}
+                </div>
               </div>
             </>
           )}
@@ -342,6 +438,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <span>Subtotal</span>
                 <span className="tabular-nums">{formatBRL(subtotal)}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-[#493326]">
+                  <span>Desconto</span>
+                  <span className="tabular-nums text-emerald-800">-{formatBRL(discountAmount)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[#493326]">
                 <span>Frete</span>
                 <span className="font-medium text-emerald-800">Grátis (Guarujá)</span>
