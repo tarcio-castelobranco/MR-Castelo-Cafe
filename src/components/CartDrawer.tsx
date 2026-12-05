@@ -204,14 +204,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </button>
         </div>
 
-        {items.length > 0 && (
-          <div className="border-b border-[#493326]/10 bg-[#E9DCC8]/55 px-6 py-2.5 text-xs text-[#2B1B14] shrink-0 flex items-center gap-2">
-            <Truck className="h-3.5 w-3.5 shrink-0 text-[#493326]" />
-            <span>
-              <strong>Frete Grátis para todo o Guarujá!</strong> Outras regiões a combinar no WhatsApp.
-            </span>
-          </div>
-        )}
+       
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           {items.length === 0 ? (
@@ -284,18 +277,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 ))}
               </div>
 
-              {/* Área de entrega e frete */}
-              <div className="rounded-xl bg-white p-4 border border-[#493326]/10">
-                <div className="rounded-lg border border-[#C49A54]/35 bg-[#F8F4EC] p-3 flex items-start gap-2.5">
-                  <Truck className="h-4 w-4 shrink-0 text-[#C49A54] mt-0.5" />
-                  <div className="text-xs text-[#2B1B14] leading-relaxed">
-                    <p className="font-semibold">Frete</p>
-                    <p className="text-[#493326] mt-0.5">
-                      Frete Grátis para todo o Guarujá! Para outras regiões, o valor do frete será combinado diretamente pelo WhatsApp.
-                    </p>
-                  </div>
-                </div>
-              </div>
+              
 
               {/* Formulário obrigatório de entrega e pagamento para finalizar pelo WhatsApp */}
               <div className="rounded-xl bg-white p-4 border border-[#493326]/10 space-y-3">
