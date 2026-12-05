@@ -175,7 +175,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </h2>
               </div>
               <span className="text-xs text-[#493326]/80">
-                Produção mineira selecionada · Estoque atualizado em tempo real
+                Produção mineira selecionada 
               </span>
             </div>
 
@@ -187,7 +187,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         )}
 
-        {/* Interactive Category Filter + Search Bar */}
+        {/* Interactive Category Filter + Search Bar 
         <div className="flex flex-col gap-5 pb-6 border-b border-[#493326]/10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -251,9 +251,9 @@ export const HomePage: React.FC<HomePageProps> = ({
               </button>
             ))}
           </div>
-        </div>
+        </div> */}
 
-        {/* Dynamic Catalog Grid */}
+        {/* Dynamic Catalog Grid 
         {filteredProducts.length === 0 ? (
           <div className="mt-10 rounded-xl bg-white border border-[#493326]/10 p-12 text-center">
             <Coffee className="mx-auto h-9 w-9 text-[#C49A54]" />
@@ -279,8 +279,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} onSelect={onSelectProduct} />
             ))}
-          </div>
-        )}
+          </div> 
+        )}   */}
 
         {/* Active Offers & Coupons */}
         {(promoProducts.length > 0 || coupons.length > 0 || promoBanners.length > 0) && (
