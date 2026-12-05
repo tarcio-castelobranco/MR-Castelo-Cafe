@@ -46,7 +46,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   // Campos do formulário obrigatório de Checkout pelo WhatsApp
   const [customerName, setCustomerName] = useState('');
-  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [street, setStreet] = useState('');
+  const [streetNumber, setStreetNumber] = useState('');
+  const [city, setCity] = useState('');
+  const [stateUf, setStateUf] = useState('');
   const [cep, setCep] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<WhatsAppPaymentOption>('Pix');
   const [notes, setNotes] = useState('');
@@ -101,13 +104,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
 
     const trimmedName = customerName.trim();
-    const trimmedAddress = deliveryAddress.trim();
+    const trimmedStreet = street.trim();
+    const trimmedNumber = streetNumber.trim();
+    const trimmedCity = city.trim();
+    const trimmedState = stateUf.trim().toUpperCase();
     const cleanCepDigits = cep.replace(/\D/g, '');
     const trimmedNotes = notes.trim();
 
-    if (!trimmedName || !trimmedAddress || cleanCepDigits.length < 8) {
+    if (
+      !trimmedName ||
+      !trimmedStreet ||
+      !trimmedNumber ||
+      !trimmedCity ||
+      trimmedState.length < 2 ||
+      cleanCepDigits.length < 8
+    ) {
       setWhatsappError(
-        'Preencha seu nome completo, endereço de entrega e CEP válido para finalizar no WhatsApp.'
+        'Preencha nome completo, rua, número, cidade, estado (UF) e CEP válido para finalizar no WhatsApp.'
       );
       return;
     }
@@ -144,7 +157,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       '*Frete:* Grátis para Guarujá (outras regiões a combinar pelo WhatsApp)',
       `*Valor total:* ${formatBRL(estimatedTotal)}`,
       '',
-      `*Endereço de entrega:* ${trimmedAddress}`,
+      `*Endereço de entrega:* ${trimmedStreet}, nº ${trimmedNumber}`,
+      `*Cidade / Estado:* ${trimmedCity} - ${trimmedState}`,
       `*CEP:* ${formatCep(cleanCepDigits)}`,
       `*Forma de pagamento:* ${paymentMethod}`,
       `*Observações:* ${trimmedNotes || 'Nenhuma'}`,
@@ -319,29 +333,112 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="cart-wa-address"
-                    className="block text-xs font-medium text-[#2B1B14] mb-1"
-                  >
-                    Endereço de entrega (Rua, número, bairro, cidade) *
-                  </label>
-                  <textarea
-                    id="cart-wa-address"
-                    required
-                    rows={2}
-                    value={deliveryAddress}
-                    onChange={(e) => {
-                      setDeliveryAddress(e.target.value);
-                      if (whatsappError) setWhatsappError(null);
-                    }}
-                    placeholder="Ex: Av. Puglisi, 120, Centro, Guarujá/SP"
-                    className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none resize-none ${
-                      whatsappError && !deliveryAddress.trim()
-                        ? 'border-red-600'
-                        : 'border-[#493326]/20'
-                    }`}
-                  />
+                <div className="space-y-2">
+                  <span className="block text-xs font-medium text-[#2B1B14]">
+                    Endereço de entrega *
+                  </span>
+                  <div className="grid grid-cols-12 gap-2">
+                    <div className="col-span-4">
+                      <label
+                        htmlFor="cart-wa-number"
+                        className="block text-[11px] text-[#493326] mb-1"
+                      >
+                        Número *
+                      </label>
+                      <input
+                        id="cart-wa-number"
+                        type="text"
+                        required
+                        value={streetNumber}
+                        onChange={(e) => {
+                          setStreetNumber(e.target.value);
+                          if (whatsappError) setWhatsappError(null);
+                        }}
+                        placeholder="Ex: 120"
+                        className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none ${
+                          whatsappError && !streetNumber.trim()
+                            ? 'border-red-600'
+                            : 'border-[#493326]/20'
+                        }`}
+                      />
+                    </div>
+                    <div className="col-span-8">
+                      <label
+                        htmlFor="cart-wa-street"
+                        className="block text-[11px] text-[#493326] mb-1"
+                      >
+                        Rua / Avenida *
+                      </label>
+                      <input
+                        id="cart-wa-street"
+                        type="text"
+                        required
+                        value={street}
+                        onChange={(e) => {
+                          setStreet(e.target.value);
+                          if (whatsappError) setWhatsappError(null);
+                        }}
+                        placeholder="Ex: Av. Puglisi"
+                        className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none ${
+                          whatsappError && !street.trim()
+                            ? 'border-red-600'
+                            : 'border-[#493326]/20'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-12 gap-2">
+                  <div className="col-span-8">
+                    <label
+                      htmlFor="cart-wa-city"
+                      className="block text-xs font-medium text-[#2B1B14] mb-1"
+                    >
+                      Cidade *
+                    </label>
+                    <input
+                      id="cart-wa-city"
+                      type="text"
+                      required
+                      value={city}
+                      onChange={(e) => {
+                        setCity(e.target.value);
+                        if (whatsappError) setWhatsappError(null);
+                      }}
+                      placeholder="Ex: Guarujá"
+                      className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none ${
+                        whatsappError && !city.trim()
+                          ? 'border-red-600'
+                          : 'border-[#493326]/20'
+                      }`}
+                    />
+                  </div>
+                  <div className="col-span-4">
+                    <label
+                      htmlFor="cart-wa-state"
+                      className="block text-xs font-medium text-[#2B1B14] mb-1"
+                    >
+                      Estado (UF) *
+                    </label>
+                    <input
+                      id="cart-wa-state"
+                      type="text"
+                      required
+                      maxLength={2}
+                      value={stateUf}
+                      onChange={(e) => {
+                        setStateUf(e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase());
+                        if (whatsappError) setWhatsappError(null);
+                      }}
+                      placeholder="Ex: SP"
+                      className={`w-full rounded-lg border bg-[#F8F4EC] px-3 py-2 text-xs text-[#2B1B14] focus:border-[#C49A54] focus:outline-none uppercase ${
+                        whatsappError && stateUf.trim().length < 2
+                          ? 'border-red-600'
+                          : 'border-[#493326]/20'
+                      }`}
+                    />
+                  </div>
                 </div>
 
                 <div>

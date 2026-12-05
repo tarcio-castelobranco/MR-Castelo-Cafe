@@ -22,6 +22,10 @@ export const Header: React.FC<HeaderProps> = ({ settings, route, onNavigate }) =
   const { isAdmin, user } = useAuth();
   const { totalItems, setDrawerOpen } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoError, setLogoError] = useState(false);
+
+  const logoSrc =
+    settings.logoUrl?.trim() || '/assets/aistudio/logo_castelo_fundo_transparente_a4fe2715.png';
 
   const handleLink = (nextRoute: AppRoute, hash?: string) => {
     setMobileOpen(false);
@@ -30,24 +34,27 @@ export const Header: React.FC<HeaderProps> = ({ settings, route, onNavigate }) =
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#493326]/10 bg-[#F8F4EC]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-element Brand Wordmark */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-2 sm:px-6 lg:px-8">
+        {/* Zone 1: Brand Logo */}
         <button
           type="button"
           onClick={() => handleLink({ page: 'home' })}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C49A54] rounded"
+          aria-label={settings.brandName || 'MR Castelo Café Gourmet'}
+          className="flex items-center text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C49A54] rounded"
         >
-          {settings.logoUrl ? (
+          {!logoError ? (
             <img
-              src={settings.logoUrl}
-              alt={settings.brandName}
+              src={logoSrc}
+              alt={settings.brandName || 'MR Castelo Café Gourmet'}
               referrerPolicy="no-referrer"
-              className="h-8 w-8 rounded object-cover"
+              onError={() => setLogoError(true)}
+              className="h-12 sm:h-14 w-auto object-contain drop-shadow-[0_1px_2px_rgba(43,27,20,0.22)]"
             />
-          ) : null}
-          <span className="font-display text-2xl font-semibold tracking-tight text-[#2B1B14]">
-            {settings.brandName || 'MR Castelo Café'}
-          </span>
+          ) : (
+            <span className="font-display text-2xl font-semibold tracking-tight text-[#2B1B14]">
+              {settings.brandName || 'MR Castelo Café'}
+            </span>
+          )}
         </button>
 
         {/* Zone 2: 4-5 Clean Single-Line Nav Links */}

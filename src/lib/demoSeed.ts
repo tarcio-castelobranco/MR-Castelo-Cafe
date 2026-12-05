@@ -10,7 +10,7 @@ import type {
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   brandName: 'MR Castelo Café',
   slogan: 'Direto de Minas, uma experiência especial em cada xícara.',
-  logoUrl: '',
+  logoUrl: '/assets/aistudio/logo_castelo_fundo_transparente_a4fe2715.png',
   originTitle: 'A origem do nosso café',
   originText:
     'Nascida com raízes nas montanhas de Minas Gerais, a MR Castelo Café valoriza o trabalho cuidadoso das regiões cafeeiras mineiras. Cada lote é selecionado para preservar o caráter, a tradição e a constância que tornam o café de Minas uma referência no Brasil.',
