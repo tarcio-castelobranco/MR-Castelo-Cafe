@@ -26,11 +26,13 @@ const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 interface CustomerAccountPageProps {
   onBack: () => void;
   onGoAdmin: () => void;
+  onOpenAdminLogin?: () => void;
 }
 
 export const CustomerAccountPage: React.FC<CustomerAccountPageProps> = ({
   onBack,
   onGoAdmin,
+  onOpenAdminLogin,
 }) => {
   const { user, profile, isAdmin, signInWithGoogle, signOutUser, signingIn, refreshProfile } = useAuth();
   const [tab, setTab] = useState<'orders' | 'addresses' | 'profile'>('orders');
@@ -143,6 +145,15 @@ export const CustomerAccountPage: React.FC<CustomerAccountPageProps> = ({
           >
             {signingIn ? 'Conectando...' : 'Entrar com Google'}
           </button>
+          {onOpenAdminLogin && (
+            <button
+              type="button"
+              onClick={onOpenAdminLogin}
+              className="mt-3 w-full rounded-lg border border-[#493326]/20 py-2.5 text-xs font-medium text-[#493326] hover:bg-[#E9DCC8]/35 transition-colors"
+            >
+              Acesso exclusivo para Administradores
+            </button>
+          )}
         </div>
       </div>
     );
@@ -168,7 +179,7 @@ export const CustomerAccountPage: React.FC<CustomerAccountPageProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            {isAdmin && (
+            {isAdmin ? (
               <button
                 type="button"
                 onClick={onGoAdmin}
@@ -176,6 +187,16 @@ export const CustomerAccountPage: React.FC<CustomerAccountPageProps> = ({
               >
                 Abrir Painel Administrativo
               </button>
+            ) : (
+              onOpenAdminLogin && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminLogin}
+                  className="rounded-lg border border-[#493326]/20 bg-white px-4 py-2 text-xs font-medium text-[#493326] hover:bg-[#E9DCC8]/40"
+                >
+                  Acesso Admin
+                </button>
+              )
             )}
             <button
               type="button"

@@ -71,6 +71,7 @@ import {
   AdminSettingsSection,
 } from '../components/admin/AdminOperationsSections';
 import { AdminProductModal } from '../components/admin/AdminProductModal';
+import { AdminGoogleLoginCard } from '../components/AdminGoogleLoginModal';
 
 type AdminTab =
   | 'dashboard'
@@ -218,20 +219,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   if (!user || !isAdmin) {
     return (
-      <div className="min-h-screen bg-[#F8F4EC] flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-xl bg-white p-8 border border-[#493326]/10 text-center">
-          <h1 className="font-display text-2xl font-semibold">Acesso restrito ao administrador</h1>
-          <p className="mt-2 text-sm text-[#493326]">
-            Esta área é exclusiva para administradores autorizados da MR Castelo Café.
-          </p>
-          <button
-            type="button"
-            onClick={onBackToStore}
-            className="mt-6 rounded-lg bg-[#2B1B14] px-5 py-2.5 text-sm font-medium text-[#F8F4EC]"
-          >
-            Voltar para a loja
-          </button>
-        </div>
+      <div className="min-h-screen bg-[#F8F4EC] flex flex-col items-center justify-center p-6 gap-5">
+        <AdminGoogleLoginCard isModal={false} onOpenAdminPanel={loadAdminData} />
+        <button
+          type="button"
+          onClick={onBackToStore}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#493326]/20 bg-white px-5 py-2.5 text-sm font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Voltar para a loja
+        </button>
       </div>
     );
   }

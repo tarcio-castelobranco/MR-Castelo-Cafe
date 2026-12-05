@@ -250,6 +250,227 @@ async function startServer() {
     });
   });
 
+  // ============================================================================
+  // AUTENTICAÇÃO DE ADMINISTRADORES COM GOOGLE (JWT / OAuth 2.0)
+  // Adicione abaixo os e-mails Gmail autorizados ou defina ADMIN_ALLOWED_EMAILS
+  // nas variáveis de ambiente separados por vírgula.
+  // ============================================================================
+  const DEFAULT_AUTHORIZED_ADMIN_GMAILS = ['tarciocastelo@gmail.com'];
+  const SESSION_SIGNING_SECRET =
+    process.env.AUTH_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+  function getAuthorizedAdminEmails(): string[] {
+    const envList = (process.env.ADMIN_ALLOWED_EMAILS || '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    return Array.from(new Set([...DEFAULT_AUTHORIZED_ADMIN_GMAILS, ...envList]));
+  }
+
+  let cachedGoogleJwks: { keys: Array<Record<string, unknown>>; expiresAt: number } | null = null;
+
+  async function getGoogleJwks(forceRefresh = false): Promise<Array<Record<string, unknown>>> {
+    if (!forceRefresh && cachedGoogleJwks && cachedGoogleJwks.expiresAt > Date.now()) {
+      return cachedGoogleJwks.keys;
+    }
+    const resp = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    if (!resp.ok) {
+      throw new Error('Falha ao obter chaves públicas do Google.');
+    }
+    const data = (await resp.json()) as { keys?: Array<Record<string, unknown>> };
+    const keys = Array.isArray(data.keys) ? data.keys : [];
+    cachedGoogleJwks = {
+      keys,
+      expiresAt: Date.now() + 60 * 60 * 1000,
+    };
+    return keys;
+  }
+
+  async function verifyGoogleIdToken(credential: string, expectedClientId: string) {
+    const parts = credential.split('.');
+    if (parts.length !== 3) {
+      throw new Error('Token JWT inválido.');
+    }
+    const [headerB64, payloadB64, signatureB64] = parts;
+    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as {
+      alg?: string;
+      kid?: string;
+    };
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      iss?: string;
+      aud?: string;
+      exp?: number;
+      email?: string;
+      email_verified?: boolean;
+      name?: string;
+      picture?: string;
+      sub?: string;
+    };
+
+    if (header.alg !== 'RS256' || typeof header.kid !== 'string') {
+      throw new Error('Algoritmo ou identificador de chave JWT não suportado.');
+    }
+
+    let keys = await getGoogleJwks(false);
+    let matchedJwk = keys.find((k) => k.kid === header.kid);
+    if (!matchedJwk) {
+      keys = await getGoogleJwks(true);
+      matchedJwk = keys.find((k) => k.kid === header.kid);
+    }
+    if (!matchedJwk) {
+      throw new Error('Chave pública correspondente não encontrada.');
+    }
+
+    const publicKey = crypto.createPublicKey({
+      key: matchedJwk as crypto.JsonWebKey,
+      format: 'jwk',
+    });
+    const isValidSig = crypto.verify(
+      'RSA-SHA256',
+      Buffer.from(`${headerB64}.${payloadB64}`),
+      publicKey,
+      Buffer.from(signatureB64, 'base64url')
+    );
+
+    if (!isValidSig) {
+      throw new Error('Assinatura do token Google inválida.');
+    }
+
+    if (payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') {
+      throw new Error('Emissor do token inválido.');
+    }
+    if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) {
+      throw new Error('Token Google expirado.');
+    }
+    if (payload.aud !== expectedClientId) {
+      throw new Error('Audiência (Client ID) do token não corresponde à aplicação.');
+    }
+    if (!payload.email_verified || typeof payload.email !== 'string') {
+      throw new Error('E-mail Google não verificado.');
+    }
+
+    return {
+      sub: String(payload.sub || ''),
+      email: payload.email.trim().toLowerCase(),
+      name: typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : payload.email,
+      picture:
+        typeof payload.picture === 'string' && payload.picture.startsWith('https://')
+          ? payload.picture
+          : '',
+    };
+  }
+
+  function signAdminSessionToken(admin: { email: string; name: string; picture: string }): string {
+    const body = {
+      email: admin.email,
+      name: admin.name,
+      picture: admin.picture,
+      iat: Date.now(),
+      exp: Date.now() + 8 * 60 * 60 * 1000,
+    };
+    const encoded = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', SESSION_SIGNING_SECRET)
+      .update(encoded)
+      .digest('base64url');
+    return `${encoded}.${sig}`;
+  }
+
+  function verifyAdminSessionToken(token: string) {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [encoded, sig] = parts;
+    const expectedSig = crypto
+      .createHmac('sha256', SESSION_SIGNING_SECRET)
+      .update(encoded)
+      .digest('base64url');
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expectedSig);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+    const data = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as {
+      email?: string;
+      name?: string;
+      picture?: string;
+      exp?: number;
+    };
+    if (!data.email || !data.exp || data.exp <= Date.now()) return null;
+    if (!getAuthorizedAdminEmails().includes(data.email.toLowerCase())) return null;
+    return data;
+  }
+
+  // Rota POST /api/auth/google — valida assinatura RSA do Google + Gmail autorizado
+  app.post('/api/auth/google', async (req, res) => {
+    try {
+      const { credential } = req.body ?? {};
+      if (!credential || typeof credential !== 'string') {
+        return res.status(400).json({ error: 'Token credential do Google é obrigatório.' });
+      }
+
+      const expectedClientId = (
+        process.env.GOOGLE_CLIENT_ID ||
+        process.env.VITE_GOOGLE_CLIENT_ID ||
+        ''
+      ).trim();
+
+      if (!expectedClientId || expectedClientId === 'SEU_CLIENT_ID_DO_GOOGLE_AQUI') {
+        return res.status(503).json({
+          error:
+            'GOOGLE_CLIENT_ID ainda não configurado no servidor (.env / Secrets) para validar tokens OAuth.',
+        });
+      }
+
+      const verifiedUser = await verifyGoogleIdToken(credential, expectedClientId);
+      const allowedEmails = getAuthorizedAdminEmails();
+
+      if (!allowedEmails.includes(verifiedUser.email)) {
+        return res.status(403).json({
+          error:
+            'Acesso negado: este Gmail não está autorizado a acessar a área administrativa.',
+        });
+      }
+
+      const sessionToken = signAdminSessionToken(verifiedUser);
+      return res.status(200).json({
+        authorized: true,
+        sessionToken,
+        admin: {
+          name: verifiedUser.name,
+          email: verifiedUser.email,
+          picture: verifiedUser.picture,
+        },
+      });
+    } catch (error) {
+      return res.status(401).json({
+        error:
+          error instanceof Error
+            ? error.message
+            : 'Falha ao validar token Google no servidor.',
+      });
+    }
+  });
+
+  app.get('/api/auth/session', (req, res) => {
+    const authHeader = String(req.headers.authorization || '');
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const session = token ? verifyAdminSessionToken(token) : null;
+    if (!session) {
+      return res.status(401).json({ authorized: false });
+    }
+    return res.status(200).json({
+      authorized: true,
+      admin: {
+        name: session.name,
+        email: session.email,
+        picture: session.picture || '',
+      },
+    });
+  });
+
+  app.post('/api/auth/logout', (_req, res) => {
+    return res.status(200).json({ ok: true });
+  });
+
   const httpServer = http.createServer(app);
 
   const isProd = process.env.NODE_ENV === 'production';

@@ -9,12 +9,22 @@ import { auth, googleAuthProvider } from '../lib/firebase';
 import { getUserRole, upsertProfile } from '../services/storeService';
 import type { Profile } from '../types/store';
 
+export interface AdminGisSession {
+  name: string;
+  email: string;
+  picture: string;
+  sessionToken: string;
+}
+
 interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   isAdmin: boolean;
   authReady: boolean;
   signingIn: boolean;
+  adminGisSession: AdminGisSession | null;
+  setAdminGisSession: (session: AdminGisSession | null) => void;
+  clearAdminGisSession: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -30,6 +40,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAdmin, setIsAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
+  const [adminGisSession, setAdminGisSession] = useState<AdminGisSession | null>(null);
 
   const syncUser = useCallback(async (firebaseUser: User | null) => {
     if (!firebaseUser) {
@@ -82,9 +93,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const signOutUser = useCallback(async () => {
-    await signOut(auth);
+  const clearAdminGisSession = useCallback(async () => {
+    setAdminGisSession(null);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // ignora erro de rede ao encerrar sessão local
+    }
   }, []);
+
+  const signOutUser = useCallback(async () => {
+    await clearAdminGisSession();
+    await signOut(auth);
+  }, [clearAdminGisSession]);
 
   const refreshProfile = useCallback(async () => {
     if (auth.currentUser) {
@@ -100,6 +121,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         authReady,
         signingIn,
+        adminGisSession,
+        setAdminGisSession,
+        clearAdminGisSession,
         signInWithGoogle,
         signOutUser,
         refreshProfile,

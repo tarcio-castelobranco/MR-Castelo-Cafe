@@ -16,9 +16,15 @@ interface HeaderProps {
   settings: StoreSettings;
   route: AppRoute;
   onNavigate: (route: AppRoute, hash?: string) => void;
+  onOpenAdminLogin?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ settings, route, onNavigate }) => {
+export const Header: React.FC<HeaderProps> = ({
+  settings,
+  route,
+  onNavigate,
+  onOpenAdminLogin,
+}) => {
   const { isAdmin, user } = useAuth();
   const { totalItems, setDrawerOpen } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -89,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({ settings, route, onNavigate }) =
           >
             {user ? 'Minha Conta' : 'Entrar'}
           </button>
-          {isAdmin && (
+          {isAdmin ? (
             <button
               type="button"
               onClick={() => handleLink({ page: 'admin' })}
@@ -99,6 +105,19 @@ export const Header: React.FC<HeaderProps> = ({ settings, route, onNavigate }) =
             >
               Painel Admin
             </button>
+          ) : (
+            onOpenAdminLogin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenAdminLogin();
+                }}
+                className="hover:text-[#2B1B14] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              >
+                Área Admin
+              </button>
+            )
           )}
         </nav>
 
@@ -155,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({ settings, route, onNavigate }) =
           >
             {user ? 'Minha Conta e Pedidos' : 'Entrar / Cadastrar'}
           </button>
-          {isAdmin && (
+          {isAdmin ? (
             <button
               type="button"
               onClick={() => handleLink({ page: 'admin' })}
@@ -163,6 +182,19 @@ export const Header: React.FC<HeaderProps> = ({ settings, route, onNavigate }) =
             >
               Painel Administrativo
             </button>
+          ) : (
+            onOpenAdminLogin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenAdminLogin();
+                }}
+                className="block w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-[#2B1B14] hover:bg-[#E9DCC8]/40"
+              >
+                Área Admin (Google)
+              </button>
+            )
           )}
           <div className="pt-2">
             <PWAInstallButton />

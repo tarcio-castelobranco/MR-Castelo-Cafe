@@ -15,6 +15,7 @@ interface HomePageProps {
   usingDemoFallback: boolean;
   onSelectProduct: (product: Product) => void;
   onGoAccount: () => void;
+  onOpenAdminLogin?: () => void;
 }
 
 const DEMO_TESTIMONIALS = [
@@ -47,6 +48,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   usingDemoFallback,
   onSelectProduct,
   onGoAccount,
+  onOpenAdminLogin,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -537,6 +539,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   Minha conta e pedidos
                 </button>
+                {onOpenAdminLogin && (
+                  <button
+                    type="button"
+                    onClick={onOpenAdminLogin}
+                    className="hover:text-white transition-colors"
+                  >
+                    Acesso Administrativo
+                  </button>
+                )}
                 {settings.instagramUrl && (
                   <a
                     href={settings.instagramUrl}
