@@ -78,9 +78,9 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
     promoPrice: 29.9,
     weight: '500g',
     variants: [
-      { id: 'v-500g', label: '500g · Grãos', weight: '500g', price: 49.9, promoPrice: 44.9, sku: 'MRC-GR-500' },
-      { id: 'v-1kg', label: '1kg · Grãos', weight: '1kg', price: 92.9, promoPrice: 84.9, sku: 'MRC-GR-1000' },
-      { id: 'v-1.5kg', label: '1.5kg · Grãos', weight: '1.5kg', price: 174.9, promoPrice: null, sku: 'MRC-GR-1500' },
+      { id: 'v-500g', label: '500g · Grãos', weight: '500g', price: 34.9, promoPrice: 29.9, sku: 'MRC-GR-500' },
+      { id: 'v-1kg', label: '1kg · Grãos', weight: '1kg', price: 69.9, promoPrice: 59.9, sku: 'MRC-GR-1000' },
+      { id: 'v-1.5kg', label: '1.5kg · Grãos', weight: '1.5kg', price: 104.9, promoPrice: 89.9, sku: 'MRC-GR-1500' },
     ],
     coffeeType: 'Meia torra',
     grindType: 'Moagem fina',
@@ -111,8 +111,8 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
     promoPrice: 29.9,
     weight: '500g',
     variants: [
-      { id: 'v-500g-Moído', label: '500g · Moagem fina', weight: '500g', price: 42.9, promoPrice: null, sku: 'MRC-MD-500' },
-      { id: 'v-1kg-Moído', label: '1kg · Moagem fina', weight: '1kg', price: 79.9, promoPrice: null, sku: 'MRC-MD-1000' },
+      { id: 'v-500g-Moído', label: '500g · Moagem fina', weight: '500g', price: 34.9, promoPrice: 29.9, sku: 'MRC-MD-500' },
+      { id: 'v-1kg-Moído', label: '1kg · Moagem fina', weight: '1kg', price: 69.9, promoPrice: 59.9, sku: 'MRC-MD-1000' },
     ],
     coffeeType: 'Meia torra',
     grindType: 'Moído fina (Coado)',
