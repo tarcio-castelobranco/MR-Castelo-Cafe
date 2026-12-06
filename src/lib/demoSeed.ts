@@ -99,7 +99,7 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
   },
   {
     id: 'demo-castelo-especial-moido',
-    name: 'MR Castelo Seleção Mineira — Moído',
+    name: 'MR Castelo Gourmet — Moído',
     slug: 'mr-castelo-selecao-mineira-moido',
     shortDescription: 'Café moído com preparo prático para coador e espresso.',
     fullDescription:
@@ -139,13 +139,13 @@ export const DEFAULT_DEMO_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] =
     categoryId: 'kits-de-cafe',
     categoryName: 'Kits de Café',
     images: ['/src/assets/images/regenerated_image_1796505613740.png'],
-    price: 129.9,
-    promoPrice: 109.9,
+    price: 149.9,
+    promoPrice: 129.9,
     weight: '2x 500g + 2 Xícaras',
     variants: [
-      { id: 'v-kit-graos', label: '2x 500g em Grãos + 2 Xícaras', weight: '1kg + Xícaras', price: 129.9, promoPrice: 109.9, sku: 'MRC-KIT-GR-500' },
-      { id: 'v-kit-moido', label: '2x 500g Moído + 2 Xícaras', weight: '1kg + Xícaras', price: 129.9, promoPrice: 109.9, sku: 'MRC-KIT-MD-500' },
-      { id: 'v-kit-misto', label: '1x Grãos + 1x Moído + 2 Xícaras', weight: '1kg + Xícaras', price: 129.9, promoPrice: 109.9, sku: 'MRC-KIT-MIX' },
+      { id: 'v-kit-graos', label: '2x 500g em Grãos + 2 Xícaras', weight: '1kg + Xícaras', price: 149.9, promoPrice: 129.9, sku: 'MRC-KIT-GR-500' },
+      { id: 'v-kit-moido', label: '2x 500g Moído + 2 Xícaras', weight: '1kg + Xícaras', price: 149.9, promoPrice: 129.9, sku: 'MRC-KIT-MD-500' },
+      { id: 'v-kit-misto', label: '1x Grãos + 1x Moído + 2 Xícaras', weight: '1kg + Xícaras', price: 149.9, promoPrice: 129.9, sku: 'MRC-KIT-MIX' },
     ],
     coffeeType: 'Meia torra',
     grindType: 'Grãos ou Moído fina',
