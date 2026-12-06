@@ -171,7 +171,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Seleção em destaque
                 </p>
                 <h2 className="mt-1 font-display text-3xl font-semibold text-[#2B1B14]">
-                  Café Gourmet 
+                  Cafés & Empório Mineiro
                 </h2>
               </div>
               <span className="text-xs text-[#493326]/80">

@@ -109,6 +109,7 @@ function StorefrontShell() {
 
         {route.page === 'product' && selectedProduct && (
           <ProductDetailPage
+            key={selectedProduct.id}
             product={selectedProduct}
             allProducts={products}
             onBack={() => handleNavigate({ page: 'home' }, 'catalogo')}
